@@ -3,7 +3,7 @@
   route_checks.py <job> <vertical|youtube> <vo_short|talk>
 
 Canvas (EDL + render), route key, frames = EDL, no blind crop flags, every text box inside this file's own safe rect
-for the format, logo rect inside the canvas, paper_card at youtube skipped with a plain note. Exit 1 on any FAIL.
+for the format, logo rect inside the canvas. Exit 1 on any FAIL.
 The safe rects are written here, not imported, so the check does not trust the code it checks.
 """
 
@@ -89,14 +89,6 @@ def main():
             left, top = W / 2 + s["rect"]["x"] * W / 2 - dw / 2, H / 2 - s["rect"]["y"] * H / 2 - dh / 2
             check(f"sticker {s['id']} inside the canvas", left >= 0 and top >= 0 and left + dw <= W and top + dh <= H,
                   f"[{left:.0f},{top:.0f},{left + dw:.0f},{top + dh:.0f}]")
-    if route == "talk":
-        paper = [s for s in edl["segments"] if "/gfx/paper-" in s["src"]]
-        flags = json.loads((job / "edit/pacing.json").read_text()).get("flags", [])
-        if fmt == "youtube":
-            check("paper_card skipped at youtube", not paper, [s["id"] for s in paper])
-            check("paper_card skip note in pacing flags", any("paper_card" in f and "skipped" in f for f in flags), flags)
-        else:
-            check("paper_card built at vertical", bool(paper))
     print(f"ROUTE CHECKS {route} {fmt} " + ("PASS" if not fails else f"FAIL ({len(fails)})"))
     sys.exit(1 if fails else 0)
 

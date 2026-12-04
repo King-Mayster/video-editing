@@ -83,7 +83,7 @@ Before assembling, ask once with a decision card (AskUserQuestion): "Phone video
 horizontal 16:9", the remembered choice first and marked "(my pick)" (`format` in config.json; none yet = vertical).
 Save the answer with `ve run stylecfg.py format <vertical|youtube> <job>` (writes `edit/brief.json` and remembers it).
 Format is the canvas only: the style keeps its taste and supplies per-canvas pixel values in `layouts.<format>`; a style
-with no layout for the chosen format stops with a plain message. At YouTube, `paper_card` inserts are skipped with a note.
+with no layout for the chosen format stops with a plain message.
 `ve run ingest.py` (U1) runs first for every route: proxies are SDR bt709 (HLG, PQ, P3, bt2020 SDR converted with the
 render's own colour chain), so the portal previews the colour the render delivers.
 Caption fixes: the creator's transcript edits land in `edit/captions_fix.json` (written by the portal through
@@ -115,17 +115,15 @@ One continuous take is the timeline; inserts sit on top as overlays (volume 0) s
 | Step | Code / LLM | Output |
 |---|---|---|
 | take transcript | `ve run transcribe.sh <job>` (audio/<take>.wav) | `transcript/<take>.json` |
-| inserts plan | LLM, `prompts/inserts-plan.v3.md` (v1, v2 kept) — kills, hook headline, inserts incl. paper cards, logos and `sound`, reaction SFX, respells, by word index / asset id only | `edit/inserts.json` |
+| inserts plan | LLM, `prompts/inserts-plan.v4.md` — kills, hook headline, inserts (footage, stills, memes, logos), `sound`, reaction SFX, respells, by word index / asset id only | `edit/inserts.json` |
 | memes | `ve run memes.py <job>` — Giphy search (cached), short side ≥ 400 px, top-8 sheet `log/memes/<slug>.jpg`; exit 3 until each meme has `pick` (LLM, `prompts/meme-pick.v1.md`; the creator can override), then frozen | `input/memes/*.mp4` + `provenance.json` |
-| assemble | `ve run assemble_talk.py <job>` — jump cuts (kills + pauses > 0.4 s), insert windows, captions, hook-title, typed series tag over a real keyboard-typing recording (style audio.sfx_typing, from 0.1 s before the first letter), event SFX from the overlays (click on pop-ins, click + paper ruffle on cards; style audio.event_sfx), reaction SFX at the style's measured offset | `edit/edl.json`, `edit/pacing.json` |
+| assemble | `ve run assemble_talk.py <job>` — jump cuts (kills + pauses > 0.4 s), insert windows, captions, hook-title, typed series tag over a real keyboard-typing recording (style audio.sfx_typing, from 0.1 s before the first letter), event SFX from the overlays (click on pop-ins; style audio.event_sfx), reaction SFX at the style's measured offset | `edit/edl.json`, `edit/pacing.json` |
 | render / draft | `ve run render.py`, `ve run capcut_draft.py`, `ve run verify_draft.py` unchanged in shape | cut + `AI – …` draft |
 
 Footage from another job is registered by a manifest entry pointing at the original + its `log/beats/*.json` symlinked in.
 E2E: `ve run e2e_talk.sh` (synthetic fixture `fixtures/synthetic-talk/`, refusals + `talk_checks.py`; `KEEP=1` reuses the job).
 Short route E2E: `ve run e2e_vo_short.sh` (synthetic fixture `fixtures/synthetic-short/`: `say` voiceovers + lavfi clips; style = `short_style` in config.json, or `E2E_STYLE=<name>`).
-`paper_card` (heading + 1-4 items, each on its spoken word) is built by `scripts/gfx_build.py` (HyperFrames composition in
-`<job>/graphics-build/<id>/`, lint + check + duplicate-frame gate, opaque mp4 in `work/gfx/<id>-<hash>.mp4`, used by both
-deliverables); assemble_talk calls it. `sound_s` on a footage insert plays its own audio for that long right after
+`sound_s` on a footage insert plays its own audio for that long right after
 `until_word`. Per-job look overrides (position, shadow) live in `<job>/input/style_overrides.json`, read by assemble_talk,
 render and the CapCut writer; the style file stays the creator's. `logo` stickers: `scripts/logos.py` sources a full-colour PNG from Wikimedia Commons (contrast-checked against the wall, provenance in `input/logos/provenance.json`, unresolvable brands refused); placed with EDL `rect` in both deliverables. `meme_grid` is refused until built (P1).
 Style learning: a learned rule may patch only the style paths listed in `scripts/patchable.py`; prompts `prompts/style-learn.v1.md`, `prompts/style-synth.v1.md`; shapes in `schemas/learned.schema.json`. Learner: `ve run learn.py --begin` (board -> frame plan, run open), `--prep <id>` (`scripts/measure.py` facts + sheets + transcript; prints the style-learn prompt), `--record <id> <answer.json>`, `--synth --base <style> [--answer <f.json>]` (first after min(3, total) sources, `partial: true`, then final); `ve run preview_still.py <style> <frame.jpg> <out_dir>` after every approval. E2E: `ve run e2e_learn.sh` (fixture `fixtures/synthetic-style/`).

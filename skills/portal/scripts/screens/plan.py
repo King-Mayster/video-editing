@@ -50,7 +50,7 @@ def talk(d):
     for i, k in enumerate(d.get("kills", [])):
         out.append({"id": f"cut-{i + 1}", "at": k.get("from", 0), "line": span(ws, k.get("from"), k.get("to")), "how": "Cut out",
                     "why": k.get("why", ""), "clips": []})
-    shown = {"paper_card": "Card on screen", "still": "Photo on screen", "logo": "Logo on screen", "footage": "Your clip over it",
+    shown = {"still": "Photo on screen", "logo": "Logo on screen", "footage": "Your clip over it",
              "meme": "Reaction picture", "text": "Text on screen"}
     for i, x in enumerate(d.get("inserts", [])):
         out.append({"id": f"insert-{i + 1}", "at": x.get("word", 0),

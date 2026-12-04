@@ -1,8 +1,8 @@
 ---
 name: review-composition-talk
-version: 1
+version: 2
 edited: 2026-10-19 personal and client names made neutral in place (wording only), no version bump
-changes: v1 (2026-10-03, client package) — talk-route composition review, pass 2 of 2, after review-tech-talk passes.
+changes: v2 (2026-12-04) — example insert kind is a meme (the card insert is removed). v1 (2026-10-03, client package) — talk-route composition review, pass 2 of 2, after review-tech-talk passes.
 used_by: agent review-composition-talk (installed in ~/.claude/agents/)
 inputs: job dir; render; edit/inserts.json (the plan); edit/edl.json; edit/pacing.json; styles/{{talk_style}}/style.md;
   {{his}} standing notes (<config>/styles/{{talk_style}}.notes.md)
@@ -28,9 +28,9 @@ Skill: {skill}
 
 Return ONLY this JSON:
 {
-  "prompt": "review-composition-talk.v1",
+  "prompt": "review-composition-talk.v2",
   "render": "{render}",
-  "inserts": [{"plan_index": 0, "kind": "paper_card", "status": "built|different|missing", "note": "", "t": 2.3}],
+  "inserts": [{"plan_index": 0, "kind": "meme", "status": "built|different|missing", "note": "", "t": 2.3}],
   "findings": [{"severity": "fix|consider", "t": 7.9, "what": "the meme is a still with burned-in text", "suggest": "pick tile 3 (clean reaction)"}],
   "conflicts": [],
   "verdict": "ship|fix first"

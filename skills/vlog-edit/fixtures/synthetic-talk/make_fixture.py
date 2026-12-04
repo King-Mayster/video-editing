@@ -67,8 +67,6 @@ def sfx(d):
         i = int(at * SR)
         x[i:i + 480] += click()
     out = {"pop-click": 0.8 * x}
-    n = rng.standard_normal(int(0.7 * SR))
-    out["paper-ruffle"] = 0.5 * np.convolve(n, [1, -0.9], "same") * np.minimum(1, t(0.7) / 0.01) * np.exp(-t(0.7) / 0.35) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * t(0.7)))
     x = np.zeros(int(1.0 * SR))
     for at in np.concatenate([[0.0], np.cumsum(rng.uniform(0.04, 0.09, 13))]):  # first keystroke at 0: files start at their onset
         i = int(at * SR)

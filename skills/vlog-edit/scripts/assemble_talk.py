@@ -1,5 +1,5 @@
 """Talk route (9:16 talking head + noun-timed inserts, style userenv.TALK_STYLE): edit/inserts.json (LLM, word indices and asset ids
-only — prompts/inserts-plan.v3.md) -> edit/edl.json + edit/pacing.json.
+only — prompts/inserts-plan.v4.md) -> edit/edl.json + edit/pacing.json.
 
   assemble_talk.py <job-dir> [--inserts edit/inserts.json] [--style <name>]
 
@@ -18,7 +18,7 @@ track, work/sfx/typing-<hash>.wav, from render.reveal_at) + <= sfx_reactions.max
 the style's measured offset, both levelled against the take's speech loudness.
 
 Refuses (exit 1, nothing written): unknown clip / still / tag or usable index / subject / SFX name; an anchor or until word
-inside a kill or out of range; until_word < word; a kind not built yet (meme_grid, paper_card, logo: P1); a meme with no
+inside a kill or out of range; until_word < word; a kind not built yet (meme_grid: P1); a meme with no
 frozen file or a stale pick (run memes.py); a respell on a killed/out-of-range word; more reaction SFX than the style allows; hook end word missing or killed.
 Re-runnable proof: fixtures/synthetic-talk/refusals.py.
 """
@@ -40,7 +40,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import captionfix
 import render
 from assemble_short import BREAK, chunk, dur_of, find, fitv, fr, lufs, rx, speedv, text_item, usable, vo_words
-import gfx_build
 import logos
 from memes import slug
 import stylecfg
@@ -71,8 +70,7 @@ def sfx_file(job, name, exts):
     return (p or find(list(SFX_DIRS), name, exts)), {}, 0.0
 
 
-gfx_build.REPO = REPO  # taste root for the card texture/font (H10); set here because gfx_build's source text is part of every card's cache hash
-BUILT = {"footage", "still", "meme", "paper_card", "logo"}
+BUILT = {"footage", "still", "meme", "logo"}
 P1 = {"meme_grid"}
 
 
@@ -337,32 +335,6 @@ def main():
                     "rect": {"x": round((left + w_ / 2) / W * 2 - 1, 4), "y": round(1 - (top + h_ / 2) / H * 2, 4), "w": round(w_ / W, 4)}}
             if pv.get("low_contrast"):
                 flags.append(f"{where}: {x['brand']} logo only reaches {pv['contrast_vs_wall']}:1 against the wall (best available)")
-        elif kind == "paper_card":
-            PP = style["inserts"]["paper"]
-            if x.get("paper") not in PP["names"]:
-                sys.exit(f"{where}: paper {x.get('paper')!r} is not one of {PP['names']}")
-            if not str(x.get("heading", "")).strip():
-                sys.exit(f"{where}: heading missing")
-            items = x.get("items") or []
-            if not 1 <= len(items) <= 4:
-                sys.exit(f"{where}: 1-4 items, one per spoken word (got {len(items)})")
-            if x.get("media"):
-                sys.exit(f"{where}: media inside a paper card is not built yet")
-            last = "until_word" in x and x["until_word"] or w0
-            prev_w = -1
-            for k, y in enumerate(items):
-                wi = live(y.get("word"), f"{where} item {k}")
-                if not str(y.get("text", "")).strip():
-                    sys.exit(f"{where} item {k}: text missing")
-                if wi <= prev_w:
-                    sys.exit(f"{where} item {k}: items out of order (word {wi} after {prev_w})")
-                if not w0 <= wi <= last:
-                    sys.exit(f"{where} item {k}: word {wi} outside the card window ({w0}..{last})")
-                prev_w = wi
-            seg |= {"clip": f"gfx-{n + 1:02d}", "reframe_x": 0.0, "_paper": x}
-            if fmt == "youtube":  # validated like any card above, then left out: no YouTube layout yet
-                flags.append(f"{where} '{x['heading']}': paper_card skipped, it has no YouTube layout yet (the line plays on camera)")
-                continue
         elif kind == "still":
             sp = find([job / "input/stills"], str(x.get("still_id")), ["png", "jpg", "jpeg", "webp"])
             if sp is None:
@@ -413,18 +385,6 @@ def main():
         o["t"] = o["_f0"] / FPS
         keep.append(o)
     over = keep
-    gfx = []
-    for o in [o for o in over if o["_kind"] == "paper_card"]:
-        x = o["_paper"]
-        PP = style["inserts"]["paper"]
-        spec = {"id": f"paper-{o['id']}", "kind": "paper_card", "dur_s": round((o["_f1"] - o["_f0"]) / FPS, 4),
-                "paper": PP["colours"][PP["names"].index(x["paper"])], "heading": x["heading"].upper(),
-                "items": [{"text": y["text"].upper(), "t_rel": round(max(0, fr(tl[y["word"]][0]) - o["_f0"]) / FPS, 4)} for y in x["items"]]}
-        tmpl = (json.dumps({k: PP[k] for k in ("heading", "items", "texture")}, sort_keys=True) + Path(gfx_build.__file__).read_text()
-                + hashlib.sha256((REPO / PP["texture"]).read_bytes()).hexdigest())
-        spec["hash"] = hashlib.sha256((json.dumps(spec, sort_keys=True) + tmpl).encode()).hexdigest()[:12]
-        o["src"] = str(gfx_build.build(job, spec, style))
-        gfx.append(spec)
     for r_ in [s for s in segs if "_sound" in s]:
         o = next((o for o in over if o["id"] == f"i{r_['_sound'] + 1:02d}"), None)
         if o is None or o["_f1"] != r_["_f0"]:
@@ -547,19 +507,11 @@ def main():
         sfx.append({"id": f"sfx-{tag}", "name": name, "path": str(p), **lib, "t": fr(t) / FPS,
                     "gain_db": round(speech_ref + level - peak_db(p), 1)})
 
-    gspec = {g["id"]: g for g in gfx}
     for o in over:
         t0 = o["_f0"] / FPS
         if o["_kind"] == "logo":
             E = EV["overlay_pop_in"]
             ev(E["sfx"], t0 + E["offset_s"], E["level_vs_speech_db"], f"{o['id']}-click")
-        elif o["_kind"] == "paper_card":
-            E = EV["card_in"]
-            for k_, (nm, off, lv) in enumerate(zip(E["sfx"], E["offset_s"], E["level_vs_speech_db"])):
-                ev(nm, t0 + off, lv, f"{o['id']}-in{k_}")
-            E = EV["overlay_pop_in"]
-            for k_, it in enumerate(gspec[f"paper-{o['id']}"]["items"]):
-                ev(E["sfx"], t0 + it["t_rel"] + E["offset_s"], E["level_vs_speech_db"], f"{o['id']}-item{k_}")
     sfx.sort(key=lambda x: x["t"])
 
     markers = [{"t": o["t"], "title": f"meme: {o['_meme']['page_url']} (giphy {o['_meme']['giphy_id']}, query '{o['_meme']['query']}')"}
@@ -635,7 +587,6 @@ def main():
     rep |= {"violations": violations, "flags": flags, "ok": not violations}
     (job / "edit").mkdir(exist_ok=True)
     (job / "edit/edl.json").write_text(json.dumps(edl, indent=1, ensure_ascii=False))
-    (job / "edit/gfx.json").write_text(json.dumps(gfx, indent=1, ensure_ascii=False))
     (job / "edit/pacing.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(json.dumps({k_: v for k_, v in rep.items() if k_ not in ("flags", "violations", "aroll_runs_s", "sfx")}))
     for v in violations:

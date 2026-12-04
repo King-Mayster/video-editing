@@ -81,8 +81,7 @@ PATCHABLE = {
 NOTE_KEYS = ("music", "graphics", "energy", "broll", "transitions", "hook-pattern", "watermark", "short-clip")
 
 # Paths no rule whose derived `from` includes inspo may patch (fnmatch patterns over the dotted path). §4.5.
-INSPO_BANNED = ("series_phrase", "text.*.content", "lockup.*", "inserts.logo.*", "inserts.paper.names", "inserts.paper.colours",
-                "colour.*")
+INSPO_BANNED = ("series_phrase", "text.*.content", "lockup.*", "inserts.logo.*", "colour.*")
 
 # FM 14: a rule text naming one of these paid families is refused (case-insensitive, whole words). Shipped OFL faces are never
 # listed. Data only; learn.py does the match.

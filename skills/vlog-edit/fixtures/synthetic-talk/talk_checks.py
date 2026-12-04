@@ -101,8 +101,7 @@ for s in main:
             tl[i] = s["t"] + w["start"] - s["start"]
 lead, snap = style["inserts"]["lead_s"], style["inserts"]["snap_s"]
 bad = []
-built = [x for x in plan["inserts"] if not (x["kind"] == "paper_card" and edl["width"] > edl["height"])]  # 16:9: no paper card
-for o, x in zip(over, sorted(built, key=lambda x: x["word"])):
+for o, x in zip(over, sorted(plan["inserts"], key=lambda x: x["word"])):
     want = tl[x["word"]] - lead
     f, fw = round(o["t"] * FPS), round(want * FPS)
     ok = abs(f - fw) <= 1 or (f in fs and abs(f - fw) <= round(snap * FPS)) or any(abs(f - round((p["t"] + p["end"] - p["start"]) * FPS)) <= 1 for p in over)
@@ -169,23 +168,6 @@ rs = [s for s in edl["sfx"] if s["id"].startswith("sfx-") and s["name"] in R["li
 okr = len(rs) <= R["max_per_video"] and all(abs(round((s["t"] + onset(s)) * FPS) - round(max(0, tl[x["word"]] + R["offset_s"].get(x["name"], 0)) * FPS)) <= 1
                                             for s, x in zip(rs, plan.get("sfx", [])))
 check("7 reaction SFX <= max, at word + measured offset", okr, ", ".join(f"{s['name']} {s['t']:.2f}s {s['gain_db']:+.1f} dB" for s in rs))
-gp = job / "edit/gfx.json"
-for g in (json.loads(gp.read_text()) if gp.is_file() else []):
-    o = next(s for s in edl["segments"] if s["track"] == "overlay" and Path(s["src"]).name.startswith(g["id"] + "-"))
-    PI = style["inserts"]["paper"]["items"]
-    f0, n = round(o["t"] * FPS), round(g["dur_s"] * FPS)
-    b = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{o['t']:.3f}", "-i", str(mp4), "-frames:v", str(n), "-vf", "format=gray",
-                        "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
-    fr_ = np.frombuffer(b, np.uint8).reshape(-1, H, W).astype(float)
-    deltas = []
-    for k, it in enumerate(g["items"]):
-        cy = PI["first_centre_px"] + k * PI["pitch_px"]
-        band = fr_[:, cy - 50:cy + 50, :]
-        d = np.abs(band - band[0]).mean((1, 2))
-        on = int(np.argmax(d > 0.15 * d.max()))
-        deltas.append(on - round(it["t_rel"] * FPS))
-    check(f"8 paper card {g['id']}: each item builds on its spoken word (render onset - word frame in [0, 2]; 4-frame fade)",
-          all(0 <= x <= 2 for x in deltas), f"onset - word frame per item: {deltas}")
 # 9 A-roll look: the render's talking head keeps the source's tone (source decoded through render.source_colour, the same
 # conversion, no other curve): luma p5/p50/p95 within 12 of the source at 3 talk segments' midpoints
 R_.W, R_.H = W, H
@@ -226,33 +208,14 @@ for o in [o for o in over if o.get("rect")]:
 if lg:
     check("10 logo stickers visible at their rect (mean abs diff under opaque logo px <= 25)", all(d <= 25 for _, d, _, _ in lg),
           "; ".join(f"{i} diff {d}, top {y}px, centre {c:.0%} from top" for i, d, y, c in lg))
-# 11 event SFX (style audio.event_sfx): every logo / paper card / card item has its SFX at the measured offset (±1 frame), and
+# 11 event SFX (style audio.event_sfx): every logo has its SFX at the measured offset (±1 frame), and
 # each is audible in the render (high-passed render audio vs the sample, normalised cross-correlation >= 0.3 near its time)
 EV = style["audio"]["event_sfx"]
 want = []
-gsp = {g["id"]: g for g in (json.loads(gp.read_text()) if gp.is_file() else [])}
 for o in over:
     if o.get("rect"):
         want.append((EV["overlay_pop_in"]["sfx"], o["t"] + EV["overlay_pop_in"]["offset_s"], o["id"]))
-    g = next((g for k, g in gsp.items() if Path(o["src"]).name.startswith(k + "-")), None)
-    if g:
-        want += [(nm, o["t"] + off, o["id"]) for nm, off in zip(EV["card_in"]["sfx"], EV["card_in"]["offset_s"])]
-        want += [(EV["overlay_pop_in"]["sfx"], o["t"] + it["t_rel"] + EV["overlay_pop_in"]["offset_s"], o["id"] + ("#item0" if k == 0 else ""))
-                 for k, it in enumerate(g["items"])]
-miss, quiet, ccs, exempt = [], [], [], []
-# 2026-10-03 (style audio.event_sfx.card_in.first_item_click_may_be_masked): a card's FIRST item click that sounds inside
-# that card's ruffle (ruffle onset .. onset + its active length) may be masked: still required at its offset, audibility not checked.
-# Nothing else is exempt: other items, logos, the card-in click and the ruffle itself keep the NCC >= 0.3 rule.
-MASK_OK = EV["card_in"].get("first_item_click_may_be_masked", False)
-
-
-def in_ruffle(t, oid):
-    for r in (x for x in edl["sfx"] if x["name"] == EV["card_in"]["sfx"][1] and x["id"].startswith(f"sfx-{oid}-in")):
-        a = np.abs(sfx_pcm(r))
-        act = np.where(a > a.max() * 10 ** (-40 / 20))[0] if len(a) else []
-        if len(act) and r["t"] + act[0] / 24000 <= t <= r["t"] + act[-1] / 24000:
-            return True
-    return False
+miss, quiet, ccs = [], [], []
 ab = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-ac", "1", "-ar", "24000", "-af", "highpass=f=1500", "-f", "f32le", "-"], capture_output=True).stdout
 A_ = np.frombuffer(ab, np.float32).astype(float)
 for nm, t, oid in want:
@@ -263,9 +226,6 @@ for nm, t, oid in want:
         continue
     x = (hit or [x for x in edl["sfx"] if x["name"] == nm and abs(x["t"] + on_[x["id"]] - t) < 0.12])[0]
     lead = on_[x["id"]]
-    if MASK_OK and oid.endswith("#item0") and in_ruffle(x["t"] + lead, oid.split("#")[0]):
-        exempt.append(f"{nm}@{x['t'] + lead:.2f} ({oid.split('#')[0]} first item, inside its ruffle: audibility not checked, 2026-10-03)")
-        continue
     tpl = sfx_pcm(x, hp=True)[int(lead * 24000):int(lead * 24000) + 4800]
     a0 = int((x["t"] + lead - 0.03) * 24000); w = A_[a0:a0 + len(tpl) + 1440]
     tz = (tpl - tpl.mean()) / (np.linalg.norm(tpl - tpl.mean()) + 1e-12)
@@ -274,7 +234,7 @@ for nm, t, oid in want:
     if cc < 0.3:
         quiet.append(f"{nm}@{x['t']:.2f} ncc {cc:.2f}")
 if want:
-    check("11 event SFX: logo click, card click + ruffle, one click per card item, at the measured offsets (±1 frame) and audible (NCC >= 0.3)",
-          not miss and not quiet, "; ".join(miss + quiet) or f"{len(want)} events, NCC {ccs}" + (f"; exempt: {'; '.join(exempt)}" if exempt else ""))
+    check("11 event SFX: logo click at the measured offset (±1 frame) and audible (NCC >= 0.3)",
+          not miss and not quiet, "; ".join(miss + quiet) or f"{len(want)} events, NCC {ccs}")
 print("TALK CHECKS " + ("PASS" if not fails else f"FAIL: {fails}"))
 sys.exit(1 if fails else 0)

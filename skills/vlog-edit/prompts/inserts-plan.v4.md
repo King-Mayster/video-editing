@@ -1,8 +1,8 @@
 ---
 name: inserts-plan
-version: 3
+version: 4
 edited: 2026-10-19 personal and client names made neutral in place (wording only), no version bump
-changes: v3 (2026-10-03) — logo stickers built: `{"kind": "logo", "brand"}` (code sources the logo; see below). v2 (2026-10-02, review) — paper_card documented with its shape (built: scripts/gfx_build.py); `"sound": true` on a
+changes: v4 (2026-12-04) — the full-screen card insert (heading + list) is removed (not offered, not accepted). v3 (2026-10-03) — logo stickers built: `{"kind": "logo", "brand"}` (code sources the logo; see below). v2 (2026-10-02, review) — `"sound": true` on a
   footage insert (its own audio plays after until_word, code sets the length; no seconds from the plan); `respell` for misheard
   caption words. v1 — talk route (9:16 talking head + noun-timed inserts), the talk style. 2026-10-02:
   reaction SFX (<= 2, anchored to a word), memes with reaction-style queries (real people, no political figures), meme pick
@@ -31,10 +31,6 @@ Your three jobs:
      reaction the beat needs ("stunned disbelief", "smug told-you-so"). `query` is a 2–4 word Giphy search for a
      REACTION clip of a REAL PERSON (TV, film, sport, reality TV: "steve harvey shocked", "michael scott no"): no
      cartoons, no anime, no political figures, no text-only GIFs. Do not write `pick`; the meme-pick step chooses.
-   - `paper_card`: `{"word", "until_word", "kind": "paper_card", "paper": "blue|green|orange|maroon|brown", "heading",
-     "items": [{"text", "word"}]}` — a spoken LIST becomes a crumpled-paper card: a short upper-case heading (1-3 words: {{his}}
-     pattern is VENUE / STAFF / THE RULES) and 1-4 items, each with the index of the word where {{he}} says it (items appear on
-     that word, in order, all inside word..until_word). Footage and memes are not allowed inside a card.
    Footage only: `"sound": true` plays the clip's own sound for a moment right after `until_word` ({{his}} voice pauses there);
    use it when {{he}} says the sound itself matters ("let the real sound play"). At most one per video. Code sets its length.
    - `logo`: `{"word", "until_word"?, "kind": "logo", "brand": "CapCut"}` — when {{he}} NAMES a brand/product/company, a full-colour
@@ -81,7 +77,7 @@ Script {{he}} read (for intent only; index the transcript, not the script): {scr
 
 Return ONLY this JSON:
 {
-  "prompt": "inserts-plan.v3",
+  "prompt": "inserts-plan.v4",
   "take": "TAKE-1",
   "hook": {"end_word": 4, "headline": "I FIRED MY\nVIDEO EDITOR"},
   "kills": [{"from": 14, "to": 22, "why": "retake; kept the last one"}],
@@ -89,8 +85,6 @@ Return ONLY this JSON:
     {"word": 9, "until_word": 15, "kind": "footage", "clip": "CLIP-A", "tag_idx": 5, "subject": "center"},
     {"word": 31, "kind": "still", "still_id": "capcut-timeline", "fit": true},
     {"word": 44, "kind": "meme", "intent": "stunned disbelief", "query": "steve harvey shocked"},
-    {"word": 87, "until_word": 94, "kind": "paper_card", "paper": "blue", "heading": "THE RULES",
-     "items": [{"text": "MY STYLE", "word": 88}, {"text": "MY PACING", "word": 90}, {"text": "HOW I SPEAK", "word": 92}]},
     {"word": 154, "until_word": 163, "kind": "footage", "clip": "CLIP-B", "tag_idx": 12, "sound": true},
     {"word": 16, "until_word": 17, "kind": "logo", "brand": "CapCut"}
   ],

@@ -4,7 +4,7 @@
 #   E2E_SKIP_ROUTES=1 ...          # matrix + proxies + colour renders only (no WhisperX)
 # Steps: 1 matrix -> 2 oracle (avconvert / Apple BT.709 decode / self) -> 3 ingest -> proxies vs oracle (dims, tags, colour)
 #        -> 4 colour render per format (route short) vs oracle -> 5 short + talk routes per format: canvas, frames,
-#        no blind crops, text inside the format's safe zone, paper_card note at youtube -> contact sheets.
+#        no blind crops, text inside the format's safe zone -> contact sheets.
 # Exit: 0 PASS; 1 a check failed; 4 UNVERIFIED (an encoder or the Swift toolchain for the Apple oracle is missing). Routes that reach
 # their CapCut step with no store (exit 3) count as passed up to the draft and are reported as such.
 set -uo pipefail

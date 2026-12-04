@@ -99,9 +99,9 @@ for bad_font, fm in (("kit:fonts/../../../outside/Evil.ttf", "FM33 '..'"), ("kit
 layer("talking-head", {"text": {"caption": {"font": "kit:fonts/Gone-Bold.ttf", "variation": None}}})
 v, e = load("talking-head", "vertical", what="text.caption.font")
 report(v is None and e and "undo the rule" in e, f"FM34 a kit font removed later: plain exit naming the font and the undo ({e})")
-layer("talking-head", {"text": {"paper-heading": {"font": "kit:fonts/Brand-Bold.ttf"}}})
+layer("talking-head", {"text": {"side-note": {"font": "kit:fonts/Brand-Bold.ttf"}}})
 v, e = load("talking-head", "vertical", what="text.caption.font")
-report(v is None and e and "only used for" in e, f"kit font on a kind render.short_font does not draw (paper card): refused ({e})")
+report(v is None and e and "only used for" in e, f"kit font on a kind render.short_font does not draw (a kind outside KIT_KINDS): refused ({e})")
 # FM38: the child sees the kit through a symlinked CONFIG/kit/main (lane A's validate()); an escape through the link still fails
 cfg2 = T / "cfg2"; (cfg2 / "kit").mkdir(parents=True); (cfg2 / "kit/main").symlink_to(CFG / "kit/main")
 layer("talking-head", {"text": {"caption": {"font": "kit:fonts/Brand-Bold.ttf", "variation": None}}}, cfg=cfg2)
