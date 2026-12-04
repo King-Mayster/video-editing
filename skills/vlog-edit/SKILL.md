@@ -1,13 +1,13 @@
 ---
 name: vlog-edit
-description: Stage 1 for multi-clip vlog footage (hundreds of camera clips, no script). Ingest and QC every clip, shot-log it with a vision backend, group it into days/events, let the LLM pick and order the story, then emit one EDL that code turns into two deliverables — a 1080p30 first-cut render and an editable CapCut draft. Replaces rough-cut when the input is a trip's worth of footage rather than one talking-head take.
+description: The editing engine behind Video Editing, reached through the make-video skill, which asks what the creator is making and picks the route. Handles multi-clip vlog footage (hundreds of camera clips, no script: ingest and QC every clip, shot-log it with a vision backend, group it into days/events, let the LLM pick and order the story, then emit one EDL that code turns into a 1080p30 first-cut render and an editable CapCut draft), plus its short voiceover and talking-head routes. Use directly when the creator asks for a trip or vlog edit.
 ---
 
 # vlog-edit — AI first cut + editable CapCut draft
 
 **Whole job:** turn a folder of raw trip footage into a first cut in the creator's vlog style
-(`styles/vlog/`) that they can finish by hand in CapCut. Single talking-head recordings still go
-through `rough-cut`; this skill is Stage 1 when the input is many clips.
+(`styles/vlog/`) that they can finish by hand in CapCut. The same skill also runs the short voiceover and talking-head routes below;
+the `make-video` skill asks which one the creator wants.
 
 ## Job layout
 

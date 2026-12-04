@@ -39,7 +39,7 @@ Every command below is `ve <something>`. The first time, the app asks for permis
    the file yourself.
 7. Run `ve doctor` once more. `WARN` lines are fine (CapCut can be installed later; "Style not customized yet" stays
    until the creator approves a learned rule). Tell the creator in one line
-   that Video Editing is ready and what to do next: "Point me at a folder of clips and tell me what the video is about."
+   that Video Editing is ready and what to do next: "Tell me what you're making and point me at your clips."
 
 ## Notes
 
