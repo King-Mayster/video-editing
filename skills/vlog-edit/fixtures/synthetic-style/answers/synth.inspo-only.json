@@ -1,0 +1,12 @@
+{"items": [
+ {"key": "caption-position", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Captions sit low in the middle of the frame.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"captions": {"zone": 8}}},
+ {"key": "caption-size", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Captions are large.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"captions": {"size_class": "l"}}},
+ {"key": "caption-case", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Captions are in sentence case.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"captions": {"case": "sentence"}}},
+ {"key": "caption-look", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Yellow captions with a thick outline.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"captions": {"colour_class": "yellow", "stroke": "thick", "shadow": "none"}}},
+ {"key": "pacing", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Cuts every two seconds.",
+  "evidence": [{"id": "i-0000000c"}], "fields": {"pacing_feel": "fast"}}
+]}

@@ -1,0 +1,20 @@
+{"items": [
+ {"key": "caption-position", "kind": "rule", "seen_n": 4, "of_n": 5, "confidence": 0.85, "rule": "Captions sit low in the middle of the frame.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}, {"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"captions": {"zone": 8}}},
+ {"key": "caption-size", "kind": "rule", "seen_n": 3, "of_n": 5, "confidence": 0.7, "rule": "Captions are medium size.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}, {"id": "p-0000000e", "sheet": 2, "tile": 5}], "fields": {"captions": {"size_class": "m"}}},
+ {"key": "caption-case", "kind": "rule", "seen_n": 4, "of_n": 5, "confidence": 0.85, "rule": "Captions are in capitals.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}, {"id": "p-0000000d", "sheet": 1, "tile": 3}], "fields": {"captions": {"case": "upper"}}},
+ {"key": "caption-look", "kind": "rule", "seen_n": 4, "of_n": 5, "confidence": 0.8, "rule": "White captions with a soft shadow and no outline.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}], "fields": {"captions": {"colour_class": "white", "stroke": "none", "shadow": "soft"}}},
+ {"key": "caption-font", "kind": "rule", "seen_n": 4, "of_n": 5, "confidence": 0.8, "rule": "Heavy, geometric type at its boldest weight.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}], "fields": {"font": {"class": "heavy-geometric-sans", "weight": "black", "italic": false}}},
+ {"key": "caption-lines", "kind": "rule", "seen_n": 3, "of_n": 5, "confidence": 0.7, "rule": "Two lines at most, two to four words a line.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000b", "sheet": 1, "tile": 2}], "fields": {"captions": {"lines_max": 2, "words_per_line": [2, 4]}}},
+ {"key": "hook-title", "kind": "note", "seen_n": 1, "of_n": 5, "confidence": 0.5, "rule": "A big capitalised title near the top opens the video.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 1}], "fields": {"hook": {"zone": 2, "title_case": "upper", "size_class": "xl"}}},
+ {"key": "pacing", "kind": "rule", "seen_n": 3, "of_n": 5, "confidence": 0.7, "rule": "Shots hold for about five to ten seconds.",
+  "evidence": [{"id": "p-0000000a"}, {"id": "p-0000000b"}, {"id": "p-0000000e"}], "fields": {"pacing_feel": "steady"}},
+ {"key": "energy", "kind": "note", "seen_n": 1, "of_n": 5, "confidence": 0.4, "rule": "One video moves faster than the rest.",
+  "evidence": [{"id": "i-0000000c"}], "fields": {"pacing_feel": "fast"}}
+]}

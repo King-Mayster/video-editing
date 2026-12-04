@@ -1,0 +1,14 @@
+{
+  "name": "video-editing",
+  "description": "Video Editing — agentic video editing in Claude",
+  "owner": {
+    "name": "Video Editing"
+  },
+  "plugins": [
+    {
+      "name": "video-editing",
+      "source": "./",
+      "description": "Video Editing — agentic video editing in Claude"
+    }
+  ]
+}

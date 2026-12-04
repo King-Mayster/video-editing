@@ -1,0 +1,9 @@
+{
+  "name": "video-editing",
+  "version": "0.2.3",
+  "description": "Video Editing — agentic video editing in Claude",
+  "author": {
+    "name": "Video Editing"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,35 @@
+{"_": "What --synth must produce from each frozen synth answer for base talking-head (plan §4.4, §4.5, §8.2, FM 14-20, 40-42). rules: key → from, seen, patch (exact values; numbers within tol) or patch_keys (values computed from measure.json). refused: key → reason class; the run continues and logs it. notes: keys that must appear as notes. confidence_max caps every rule. Derivations frozen here: caption-lines max_lines = lines_max, max_words = min(words_per_line[1] × lines_max, 8), min_words = words_per_line[0]; a habit seen in under half of two or more past sources is a note, never a rule (style-synth.v1, plan §6), with no exception for hook-title; pacing values beyond the one-source case ([median × 0.8, median × 1.2], duration ±25 %) are checked as keys only, their percentiles are learn.py's.",
+ "tol": 0.2,
+ "synth.board.json": {"sources": ["p-0000000a", "p-0000000b", "i-0000000c", "p-0000000d", "p-0000000e"], "partial": false,
+  "rules": {
+   "caption-position": {"from": "both", "seen": "Seen in 4 of 5", "patch": {"text.caption.x": 0.0, "text.caption.y": -0.42, "text.caption.align": "center"}},
+   "caption-size": {"from": "past", "seen": "Seen in 3 of 5", "patch": {"text.caption.cap_px": 46, "capcut.size.caption": 8.625}},
+   "caption-case": {"from": "past", "seen": "Seen in 4 of 5", "patch": {"text.caption.case": "upper"}},
+   "caption-look": {"from": "past", "seen": "Seen in 4 of 5", "patch": {"text.caption.color": "#FFFFFF", "text.caption.stroke_px": 0, "text.caption.shadow_px": 3, "text.caption.shadow_blur_px": 8, "text.caption.shadow_alpha": 0.45}},
+   "caption-font": {"from": "past", "seen": "Seen in 4 of 5", "patch": {"text.caption.font": "assets/fonts/Montserrat/Montserrat[wght].ttf", "text.caption.variation": "Black"}},
+   "caption-lines": {"from": "past", "seen": "Seen in 3 of 5", "patch": {"text.caption.max_lines": 2, "text.caption.max_words": 8, "text.caption.min_words": 2}},
+   "pacing": {"from": "past", "seen": "Seen in 3 of 5", "patch_keys": ["pacing.avg_shot_s", "pacing.max_shot_s", "pacing.duration_s"]}},
+  "notes": ["energy", "hook-title"], "refused": {}},
+ "synth.refusals.json": {"sources": ["p-0000000a", "p-0000000b", "i-0000000c", "p-0000000d", "p-0000000e"],
+  "rules": {}, "notes": [],
+  "refused": {"series": "past-only key with inspo evidence", "pacing": "past-only key with inspo evidence", "colour": "past-only key with inspo evidence",
+              "caption-glow": "key not in PATCHABLE or NOTE_KEYS", "caption-case": "evidence id is not a studied source", "caption-size": "font name in rule text"}},
+ "synth.one-video.json": {"sources": ["p-0000000a"], "confidence_max": 0.6,
+  "rules": {
+   "caption-position": {"from": "past", "seen": "From 1 video", "patch": {"text.caption.x": 0.0, "text.caption.y": -0.42, "text.caption.align": "center"}},
+   "caption-size": {"from": "past", "seen": "From 1 video", "patch": {"text.caption.cap_px": 46, "capcut.size.caption": 8.625}},
+   "caption-case": {"from": "past", "seen": "From 1 video", "patch": {"text.caption.case": "upper"}},
+   "pacing": {"from": "past", "seen": "From 1 video", "patch": {"pacing.avg_shot_s": [4.8, 7.2], "pacing.duration_s": [22.5, 37.5]}, "patch_keys": ["pacing.avg_shot_s", "pacing.max_shot_s", "pacing.duration_s"]}},
+  "notes": ["series"], "refused": {}},
+ "synth.short-clip.json": {"sources": ["p-0000000d"], "confidence_max": 0.6,
+  "rules": {
+   "caption-position": {"from": "past", "seen": "From 1 video", "patch": {"text.caption.x": 0.0, "text.caption.y": 0.0, "text.caption.align": "center"}},
+   "caption-size": {"from": "past", "seen": "From 1 video", "patch": {"text.caption.cap_px": 36, "capcut.size.caption": 6.75}}},
+  "notes": ["short-clip"], "refused": {"pacing": "source under 15 s"}},
+ "synth.inspo-only.json": {"sources": ["i-0000000c"], "confidence_max": 0.6,
+  "rules": {
+   "caption-position": {"from": "inspo", "seen": "From 1 video", "patch": {"text.caption.x": 0.0, "text.caption.y": -0.42, "text.caption.align": "center"}},
+   "caption-size": {"from": "inspo", "seen": "From 1 video", "patch": {"text.caption.cap_px": 58, "capcut.size.caption": 10.875}},
+   "caption-case": {"from": "inspo", "seen": "From 1 video", "patch": {"text.caption.case": "sentence"}}},
+  "notes": ["watermark"], "refused": {"caption-look": "inspo source with a watermark is excluded from caption-look", "pacing": "past-only key with inspo evidence"}}
+}

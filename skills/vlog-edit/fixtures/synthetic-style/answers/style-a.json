@@ -1,0 +1,7 @@
+{"captions": {"present": true, "zone": 8, "size_class": "m", "lines_max": 2, "words_per_line": [2, 4], "case": "upper", "colour_class": "white", "stroke": "none", "shadow": "soft", "highlight": "none", "anim": "none", "frames": [{"sheet": 1, "tile": 4}, {"sheet": 2, "tile": 6}]},
+ "font": {"class": "heavy-geometric-sans", "weight": "black", "italic": false, "frames": [{"sheet": 1, "tile": 4}]},
+ "hook": {"title_present": true, "zone": 2, "title_case": "upper", "size_class": "xl", "pattern": "question", "frames": [{"sheet": 1, "tile": 1}]},
+ "graphics": {"kinds": ["none"], "per_minute_class": "none"},
+ "pacing_feel": "steady", "broll_share": "none", "transitions": "hard",
+ "identity": {"watermark_or_logo": false, "handle_on_screen": false, "series_lockup": false},
+ "text_seen": ["WHY DOES THIS WORK", "SYNTHETIC CAPTION ONE"]}

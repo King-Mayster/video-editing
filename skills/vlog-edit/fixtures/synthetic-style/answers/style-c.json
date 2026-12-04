@@ -1,0 +1,7 @@
+{"captions": {"present": true, "zone": 8, "size_class": "l", "lines_max": 1, "words_per_line": [2, 3], "case": "sentence", "colour_class": "yellow", "stroke": "thick", "shadow": "none", "highlight": "none", "anim": "pop", "frames": [{"sheet": 1, "tile": 5}]},
+ "font": {"class": "condensed-sans", "weight": "bold", "italic": false, "frames": [{"sheet": 1, "tile": 5}]},
+ "hook": {"title_present": false, "pattern": "number"},
+ "graphics": {"kinds": ["none"], "per_minute_class": "none"},
+ "pacing_feel": "fast", "broll_share": "none", "transitions": "hard",
+ "identity": {"watermark_or_logo": true, "handle_on_screen": false, "series_lockup": false},
+ "text_seen": []}

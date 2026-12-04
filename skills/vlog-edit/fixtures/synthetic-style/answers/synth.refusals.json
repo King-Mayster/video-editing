@@ -1,0 +1,14 @@
+{"items": [
+ {"key": "series", "kind": "rule", "seen_n": 1, "of_n": 5, "confidence": 0.6, "rule": "Ends on the same sign-off.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {"text_seen": ["SIGN OFF"]}},
+ {"key": "pacing", "kind": "rule", "seen_n": 2, "of_n": 5, "confidence": 0.6, "rule": "Fast cuts.",
+  "evidence": [{"id": "p-0000000a"}, {"id": "i-0000000c"}], "fields": {"pacing_feel": "fast"}},
+ {"key": "colour", "kind": "rule", "seen_n": 1, "of_n": 5, "confidence": 0.6, "rule": "Warm look.",
+  "evidence": [{"id": "i-0000000c", "sheet": 1, "tile": 5}], "fields": {}},
+ {"key": "caption-glow", "kind": "rule", "seen_n": 2, "of_n": 5, "confidence": 0.6, "rule": "Captions glow.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}], "fields": {"captions": {"highlight": "box"}}},
+ {"key": "caption-case", "kind": "rule", "seen_n": 4, "of_n": 5, "confidence": 0.6, "rule": "Captions are in capitals.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}, {"id": "p-0000000f", "sheet": 1, "tile": 1}], "fields": {"captions": {"case": "upper"}}},
+ {"key": "caption-size", "kind": "rule", "seen_n": 3, "of_n": 5, "confidence": 0.6, "rule": "Set the font to Helvetica Neue.",
+  "evidence": [{"id": "p-0000000a", "sheet": 1, "tile": 4}], "fields": {"captions": {"size_class": "m"}}}
+]}

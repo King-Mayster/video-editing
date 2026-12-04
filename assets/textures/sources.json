@@ -1,0 +1,18 @@
+{
+ "files": [
+  {
+   "file": "paper-crumpled.jpg",
+   "size": [
+    1080,
+    1920
+   ],
+   "title": "ambientCG Paper003, 2K-JPG pack: NormalGL + Color maps",
+   "source": "https://ambientcg.com/view?id=Paper003",
+   "licence": "CC0 1.0 (ambientCG: public domain, no attribution required)",
+   "derivation": "greyscale crease shading = NormalGL lit from upper-left (L = [-0.5, 0.6, 0.62]) + 0.25 x Color luma, normalised to mean 128 / std 25.5 (mid-grey = neutral under a CSS overlay blend), resized to 1080 square and mirror-tiled vertically (no seam) to 1080x2160, centre-cropped to 1080x1920",
+   "use": "talk-route paper_card (gfx_build.py): one texture, tinted per card colour by an overlay blend over the flat paper colour",
+   "fetched": "2026-10-02",
+   "sha256": "2dbec2294d1887e5e578353333a1f85da58d9221eefd20bc8f32ef611ca7207a"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{"_": "Frozen fixture contract (plan style-and-inspo v1.2 §8.2). make_fixture.py (lane B) renders these sources with these facts; ref is a placeholder id that e2e_learn.sh replaces with the real board id in every answers/*.json before --record / --synth. Zones 1-9 row-major; size class → cap_px per patchable.CAP_PX.",
+ "sources": [
+  {"ref": "p-0000000a", "name": "style-a", "kind": "past", "duration_s": 30, "cuts_s": [4, 9, 15, 22],
+   "captions": {"zone": 8, "size_class": "m", "case": "upper", "lines_max": 2, "colour_class": "white"}, "hook_title": {"zone": 2, "size_class": "xl", "case": "upper"}, "speech": true},
+  {"ref": "p-0000000b", "name": "style-b", "kind": "past", "duration_s": 30, "cuts_s": [3, 8, 14, 20, 26],
+   "captions": {"zone": 8, "size_class": "m", "case": "upper", "lines_max": 2, "colour_class": "white"}, "hook_title": null, "speech": true},
+  {"ref": "i-0000000c", "name": "style-c", "kind": "inspo", "duration_s": 20, "cuts_s": [2, 4, 6, 8, 10, 12, 14, 16, 18],
+   "captions": {"zone": 8, "size_class": "l", "case": "sentence", "lines_max": 1, "colour_class": "yellow"}, "hook_title": null, "speech": true,
+   "watermark": {"zone": 3, "text": "WATERMARK"}},
+  {"ref": "p-0000000d", "name": "style-short", "kind": "past", "duration_s": 6, "cuts_s": [],
+   "captions": {"zone": 5, "size_class": "s", "case": "upper", "lines_max": 1, "colour_class": "white"}, "hook_title": null, "speech": true},
+  {"ref": "p-0000000e", "name": "style-long", "kind": "past", "duration_s": 720, "cuts_s": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710],
+   "captions": {"zone": 8, "zone_after_480_s": 2, "size_class": "m", "case": "upper", "lines_max": 2, "colour_class": "white"}, "hook_title": null, "speech": true}
+ ]}

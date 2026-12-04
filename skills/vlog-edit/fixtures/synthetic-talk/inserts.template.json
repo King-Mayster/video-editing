@@ -1,0 +1,20 @@
+{
+ "prompt": "fixture:synthetic (shape of inserts-plan.v3; anchors '@word' / '@word#n' resolved against the fresh transcript by make_fixture.py --resolve)",
+ "take": "take",
+ "hook": {"end_word": "@videos", "headline": "SO I TAUGHT\nIT TO EDIT"},
+ "kills": [
+  {"from": "@here", "to": "@rules", "why": "clears the hook on a cut"},
+  {"from": "@honestly", "to": "@honestly", "why": "exercises a kill-boundary jump cut"}
+ ],
+ "inserts": [
+  {"word": "@my#2", "until_word": "@speak", "kind": "paper_card", "paper": "blue", "heading": "THE RULES",
+   "items": [{"text": "MY STYLE", "word": "@my#2"}, {"text": "MY PACING", "word": "@my#3"}, {"text": "HOW I SPEAK", "word": "@how"}]},
+  {"word": "@builds", "until_word": "@video", "kind": "still", "still_id": "synthetic-hill", "fit": true},
+  {"word": "@draft", "until_word": "@draft", "kind": "logo", "brand": "CapCut"},
+  {"word": "@mountain", "until_word": "@trip", "kind": "footage", "clip": "broll", "tag_idx": 0, "subject": "center"},
+  {"word": "@found", "until_word": "@action", "kind": "footage", "clip": "broll", "tag_idx": 1, "subject": "center"},
+  {"word": "@drowning", "kind": "meme", "intent": "overwhelmed", "query": "synthetic reaction", "pick": 1, "pick_by": "fixture"}
+ ],
+ "sfx": [{"name": "gasp", "word": "@videos"}],
+ "notes": ["synthetic fixture: hook + kill jump cut, paper card, fit still, logo sticker, two footage inserts, a meme, a reaction gasp, the sign-off (tag + typing)"]
+}

@@ -1,0 +1,83 @@
+#!/bin/sh
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+SERVER=$HERE/portal_server.py
+[ -f "$SERVER" ] || SERVER=$HERE/../skills/portal/scripts/portal_server.py
+if [ -d "$HERE/../skills/setup" ]; then SETUP=$(cd "$HERE/../skills/setup" && pwd -P); else SETUP=$(cd "$HERE/../../setup" && pwd -P); fi
+ROOT=$(cd "$SETUP/../.." && pwd -P)
+. "$SETUP/scripts/setup.sh"
+
+case "${1:-}" in
+  setup) shift; set +eu; cmd_setup "$@"; exit $? ;;
+  setup-status) set +eu; cmd_status; exit $? ;;
+  setup-style) set +eu; cmd_style "${2:-}"; exit $? ;;
+  doctor) set +eu; cmd_doctor "${2:-}"; exit $? ;;
+  run) shift; set +eu; cmd_run "$@"; exit $? ;;
+  pick-folder)  # the Mac's own folder window; prints the folder, the server never sees it
+    p=$(osascript -e 'POSIX path of (choose folder with prompt "Pick the folder with your clips")' 2>/dev/null) || { echo "No folder picked." >&2; exit 1; }
+    [ "$p" = / ] || p=${p%/}
+    printf '%s\n' "$p"; exit 0 ;;
+esac
+
+if data_dir; then
+  need_data_dir
+  STATE=$D
+  PY=${VE_PYTHON:-$D/venv/bin/python}
+else  # source checkout: no plugin data folder; state in the user cache, Python = VE_PYTHON or the repo .venv
+  STATE=$HOME/.cache/video-editor/portal
+  mkdir -p "$STATE" && chmod 700 "$STATE"
+  PY=${VE_PYTHON:-$(cd "$ROOT/.." && pwd -P)/.venv/bin/python}
+  [ -x "$PY" ] || { echo "ve portal (source checkout): $PY does not exist. Create the repo .venv or set VE_PYTHON." >&2; exit 1; }
+fi
+
+live() {  # portal.pid is a process listening on the port portal.url names
+  [ -f "$STATE/portal.pid" ] || return 1
+  port=$(sed -n 's|^http://127\.0\.0\.1:\([0-9]*\)/.*|\1|p' "$STATE/portal.url" 2>/dev/null || true)
+  [ -n "$port" ] && lsof -a -p "$(cat "$STATE/portal.pid")" -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1
+}
+
+stop() {
+  [ -f "$STATE/portal.pid" ] || return 0
+  if live; then kill "$(cat "$STATE/portal.pid")"; fi
+  rm -f "$STATE/portal.pid" "$STATE/portal.url"
+}
+
+case "${1:-}" in
+  portal)
+    if [ -z "${2:-}" ]; then  # no job: Your stuff reads CONFIG, so a live portal is the same screen; else a scratch job in the kit
+      if live; then cat "$STATE/portal.url"; exit 0; fi
+      cfg=${VE_CONFIG:-$HOME/.config/${VE_APP:-video-editor}}
+      mkdir -p "$cfg/kit" && cfg=$(cd "$cfg" && pwd -P)
+      s=$cfg/kit/session
+      if [ -L "$cfg/kit" ] || [ -L "$s" ] || [ -L "$s/edit" ]; then echo "ve portal: $s is a link to somewhere else, so nothing was started. Remove it and try again." >&2; exit 1; fi
+      mkdir -p "$s/edit"
+      [ "$(cd "$s" && pwd -P)" = "$cfg/kit/session" ] || { echo "ve portal: $s is outside $cfg, so nothing was started." >&2; exit 1; }
+      set -- portal "$s"
+    fi
+    [ -d "$2" ] || { echo "usage: ve portal [job folder]" >&2; exit 2; }
+    job=$(cd "$2" && pwd)
+    [ -L "$job/edit" ] || rm -f "$job/edit/gate.json"  # a gate means a card is pending; a (re)started portal is a new session
+    [ -x "$PY" ] && "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null || { echo "Finish setup first: say 'set up Video Editing'." >&2; exit 1; }
+    stop
+    umask 077  # portal.url holds the session token; pid and log too: owner only
+    nohup "$PY" -B "$SERVER" "$job" "$STATE/portal.url" >"$STATE/portal.log" 2>&1 &
+    echo $! >"$STATE/portal.pid"
+    i=0
+    while [ ! -s "$STATE/portal.url" ]; do
+      i=$((i + 1))
+      [ $i -gt 50 ] && { cat "$STATE/portal.log" >&2; stop; exit 1; }
+      sleep 0.1
+    done
+    cat "$STATE/portal.url"
+    ;;
+  portal-stop) stop; echo stopped ;;
+  brief) shift; exec "$PY" "$(dirname "$SERVER")/brief.py" "$@" ;;
+  gate) shift; exec "$PY" "$(dirname "$SERVER")/gate.py" "$@" ;;
+  portal-view) shift; exec "$PY" "$(dirname "$SERVER")/portal_view.py" "$@" ;;
+  portal-status)
+    url=$(cat "$STATE/portal.url" 2>/dev/null) || { echo "the portal is not running" >&2; exit 1; }
+    curl -fsS "${url%%/\?*}/api/status?t=${url##*t=}" || { echo "the portal is not answering" >&2; exit 1; }
+    echo
+    ;;
+  *) echo "usage: ve setup [part...] | setup-status | run <script> [args] | setup-style starter|custom | doctor [--brief|--deep] | portal [job folder] | portal-stop | portal-status | brief <job> field=value... | gate <job> open <screen> [question] | gate <job> close | portal-view <job> | pick-folder" >&2; exit 2 ;;
+esac

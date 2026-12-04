@@ -1,0 +1,79 @@
+{
+ "_": "Video Editing starter style for the short route (9:16, voiceover-led, beats of shots under each VO line). Generic design choices, not measured from anyone's videos. Change it per creator with a user layer (<config>/styles/voiceover-short.json).",
+ "name": "voiceover-short",
+ "status": "starter",
+ "format": "short",
+ "canvas": {"frame": [1080, 1920], "fps": 30},
+ "pacing": {
+  "duration_s": [30, 90],
+  "avg_shot_s": [1.5, 3.0],
+  "min_shot_s": 1.0,
+  "max_shot_s": 3.5,
+  "beat_gap_s": 0.1,
+  "lead_s": 0.15,
+  "vo_head_s": 0.05,
+  "vo_tail_s": 0.15,
+  "raw_s": [2.0, 3.0],
+  "raw_spoken_s": [2.0, 6.0],
+  "meme_s": 1.0
+ },
+ "audio": {
+  "audio_target": {"lufs": -14, "lra_max": 9, "tp": -1},
+  "camera_under_vo_db": null,
+  "vo_gain_db": 0,
+  "raw_over_vo_db": 3,
+  "raw_spoken_over_vo_db": 0,
+  "sfx_gain_db": -6
+ },
+ "reframe": {"left": -0.6, "center": 0.0, "right": 0.6},
+ "lockup": {"beat": 2, "title_in_s": 0.0, "day_after_s": 1.0, "min_hold_s": 3.0, "return_beat": "last"},
+ "text": {
+  "caption": {
+   "font": "assets/fonts/Geist/Geist-Variable.ttf", "variation": "Medium", "cap_px": 46, "line_pitch": 1.6,
+   "color": "#FFFFFF", "stroke_px": 0, "shadow_px": 2, "shadow_blur_px": 12, "shadow_alpha": 0.85,
+   "x": 0.0, "y": 0.0, "align": "center", "max_line_px": 780, "max_lines": 2, "min_words": 2, "max_words": 6, "case": "sentence"
+  },
+  "series-title": {
+   "content": "Part {day}", "font": "assets/fonts/Montserrat/Montserrat[wght].ttf", "variation": "Bold", "cap_px": 42,
+   "line_pitch": 1.3, "color": "#FFFFFF", "stroke_px": 3, "shadow_px": 0, "x": -0.86, "y": 0.45, "align": "left",
+   "anim_in": "typewriter", "in_s": 0.6
+  },
+  "series-day": {
+   "content": "{name}", "font": "assets/fonts/Montserrat/Montserrat[wght].ttf", "variation": "SemiBold", "cap_px": 36,
+   "line_pitch": 1.2, "color": "#FFFFFF", "stroke_px": 2, "shadow_px": 0, "x": -0.86, "y": 0.36, "align": "left",
+   "anim_in": null, "case": "sentence"
+  }
+ },
+ "capcut": {
+  "size": {"caption": 7, "series-title": 10, "series-day": 8},
+  "anim": {"typewriter": "Typewriter"}
+ },
+ "fonts": {
+  "capcut": {
+   "resource_id": "", "title": "CapCutSansText-Bold", "category_id": "", "category_name": "", "source_platform": 0,
+   "path": "/Applications/CapCut.app/Contents/Resources/Font/SystemFont/CapCutSansText-Bold.otf",
+   "source": "bundled with CapCut (every install, no download, no font id): kinds not listed below"
+  },
+  "capcut_kinds": {
+   "_": "CapCut only: CapCut's bundled CapCut Sans by weight (the weight is in the file, so CapCut bold stays off). The render keeps text.<kind>.font. A machine layer may still replace a kind with a library font block.",
+   "caption": {"resource_id": "", "title": "CapCutSansText-Medium", "category_id": "", "category_name": "", "source_platform": 0,
+     "path": "/Applications/CapCut.app/Contents/Resources/Font/SystemFont/CapCutSansText-Medium.otf"},
+   "series-title": {"resource_id": "", "title": "CapCutSansText-Bold", "category_id": "", "category_name": "", "source_platform": 0,
+     "path": "/Applications/CapCut.app/Contents/Resources/Font/SystemFont/CapCutSansText-Bold.otf"},
+   "series-day": {"resource_id": "", "title": "CapCutSansText-Medium", "category_id": "", "category_name": "", "source_platform": 0,
+     "path": "/Applications/CapCut.app/Contents/Resources/Font/SystemFont/CapCutSansText-Medium.otf"}
+  }
+ },
+ "colour": {"grade": "match"},
+ "layouts": {
+  "_": "Per-canvas taste. The base above is the vertical (9:16) layout: captions centred mid-frame in a calm sentence-case Geist Medium with a soft shadow. youtube (16:9) overrides only what is in pixels or placed for the other canvas: captions in the lower title-safe area, since mid-frame sits on the subject at 16:9.",
+  "vertical": {},
+  "youtube": {
+   "text": {
+    "caption": {"y": -0.72, "cap_px": 40, "max_line_px": 1300},
+    "series-title": {"x": -0.88, "y": 0.78, "cap_px": 36, "stroke_px": 2},
+    "series-day": {"x": -0.88, "y": 0.66, "cap_px": 31, "stroke_px": 2}
+   }
+  }
+ }
+}

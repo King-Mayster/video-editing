@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vlog-edit/shotlog.schema.json",
+  "title": "Shot log (one per clip, identical for every vision backend)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["clip", "backend", "prompt", "model", "sampled_fps", "src", "captured_at", "captured_at_source", "duration", "fps", "orientation", "summary", "place", "people", "shot_type", "scene_role", "action", "speech", "usable", "best_moment", "energy", "quality", "qc_measured", "tokens", "elapsed_s"],
+  "$defs": {
+    "t": {"type": "number", "minimum": 0, "description": "seconds, source clock"},
+    "unit": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "properties": {
+    "clip": {"type": "string", "minLength": 1, "description": "clip id, e.g. {{clip_example}}"},
+    "backend": {"enum": ["claude_frames", "gemini_video"]},
+    "prompt": {"type": "string", "description": "prompt name + version, e.g. shotlog-v1"},
+    "model": {"type": "string"},
+    "sampled_fps": {"type": "number", "exclusiveMinimum": 0},
+    "src": {"type": "string", "description": "absolute path to the original clip"},
+    "captured_at": {"type": "string", "format": "date-time"},
+    "captured_at_source": {"enum": ["sidecar", "ffprobe", "interpolated"]},
+    "duration": {"$ref": "#/$defs/t"},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "orientation": {"enum": ["landscape", "portrait"]},
+    "summary": {"type": "string", "minLength": 1},
+    "place": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "kind", "confidence"],
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "kind": {"enum": ["street", "beach", "restaurant", "club", "home", "transit", "landmark", "boat", "other"]},
+        "confidence": {"$ref": "#/$defs/unit"}
+      }
+    },
+    "people": {
+      "type": "object", "additionalProperties": false,
+      "required": ["count_est", "{{creator_id}}_on_camera", "named"],
+      "properties": {
+        "count_est": {"type": "integer", "minimum": 0},
+        "{{creator_id}}_on_camera": {"type": "boolean"},
+        "named": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "shot_type": {"enum": ["selfie-talk", "selfie-walk", "hang", "crowd-party", "interior", "food", "scenic", "establishing", "drone", "transit", "action", "other"]},
+    "talk_framing": {"enum": ["selfie", "framed", "none"], "description": "who holds the camera while someone talks: the speaker (selfie, arm's length, walking) or not (tripod, propped, sit-down, interview)"},
+    "name": {"type": "string", "description": "2-5 word card title saying what happens (shotlog-v5); the portal validates it and falls back to the summary"},
+    "scene_role": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["talk", "hang", "montage", "establishing", "intro-candidate", "reflection-candidate", "sizzle-candidate"]}
+    },
+    "action": {"type": "string"},
+    "speech": {
+      "type": "object", "additionalProperties": false,
+      "required": ["has_speech", "summary", "language"],
+      "properties": {
+        "has_speech": {"type": "boolean"},
+        "summary": {"type": "string"},
+        "language": {"enum": ["en", "pt", "mixed"]}
+      }
+    },
+    "usable": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["in", "out", "why"],
+        "properties": {"in": {"$ref": "#/$defs/t"}, "out": {"$ref": "#/$defs/t"}, "why": {"type": "string"}}
+      }
+    },
+    "best_moment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["t", "dur", "why", "sizzle_score"],
+      "properties": {
+        "t": {"$ref": "#/$defs/t"},
+        "dur": {"type": "number", "exclusiveMinimum": 0},
+        "why": {"type": "string"},
+        "sizzle_score": {"$ref": "#/$defs/unit"}
+      }
+    },
+    "energy": {"$ref": "#/$defs/unit"},
+    "quality": {
+      "type": "object", "additionalProperties": false,
+      "required": ["shaky", "blown", "dark", "black", "out_of_focus", "wind_noise", "notes"],
+      "properties": {
+        "shaky": {"type": "boolean"}, "blown": {"type": "boolean"}, "dark": {"type": "boolean"},
+        "black": {"type": "boolean"}, "out_of_focus": {"type": "boolean"}, "wind_noise": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "qc_measured": {
+      "type": "object", "additionalProperties": false,
+      "required": ["black_s", "yavg_mean", "clip_pct", "silence_pct"],
+      "description": "written by code (ingest QC), never by the LLM",
+      "properties": {
+        "black_s": {"type": "number", "minimum": 0},
+        "yavg_mean": {"type": "number", "minimum": 0, "maximum": 255},
+        "clip_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "silence_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "tokens": {
+      "type": "object", "additionalProperties": false,
+      "required": ["in", "out"],
+      "properties": {"in": {"type": "integer", "minimum": 0}, "out": {"type": "integer", "minimum": 0}}
+    },
+    "elapsed_s": {"type": "number", "minimum": 0}
+  }
+}

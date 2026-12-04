@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vlog-edit/learned.schema.json",
+  "title": "Style learning (plan style-and-inspo v1.2 §4): part A per source, part B learned.json, plus the code-written measure.json, approved.json and board item",
+  "description": "Validate against one $def: {\"$ref\": \"#/$defs/<name>\", \"$defs\": <this file's $defs>}. Part A: answer_past / answer_inspo (style-learn-v1 output; code picks the variant by the source id prefix) and learn_file (LEARN/<id>/learn.json). Synth: synth_answer (style-synth-v1 output). Part B: learned (CONFIG/styles/<base>/learned.json). Code: measure (LEARN/<id>/measure.json), approved (CONFIG/styles/<base>/approved.json), board_item (KIT/kit.json past[] / inspo[]). Rule keys and patch paths are not enumerated here: the PATCHABLE table (scripts/patchable) is the only allowlist and both the learner and the portal rule_ok check it.",
+  "$defs": {
+    "source_id": {"type": "string", "pattern": "^[pi]-[0-9a-f]{8}$", "description": "pocket letter (p = My past posts, i = Creators I like) + first 8 hex of sha256(first 1 MB + size)"},
+    "zone": {"type": "integer", "minimum": 1, "maximum": 9, "description": "3x3 grid burned on every tile, 1-9 left to right, top to bottom"},
+    "cite": {
+      "type": "object", "additionalProperties": false, "required": ["sheet", "tile"],
+      "properties": {"sheet": {"type": "integer", "minimum": 1}, "tile": {"type": "integer", "minimum": 1, "maximum": 9}}
+    },
+    "frames": {"type": "array", "items": {"$ref": "#/$defs/cite"}, "minItems": 1, "maxItems": 6},
+    "unit": {"type": "number", "minimum": 0, "maximum": 1},
+
+    "answer_body": {
+      "type": "object",
+      "required": ["captions", "font", "hook", "graphics", "pacing_feel", "broll_share", "transitions", "identity", "text_seen"],
+      "properties": {
+        "captions": {
+          "type": "object", "additionalProperties": false, "required": ["present"],
+          "properties": {
+            "present": {"type": "boolean"},
+            "zone": {"$ref": "#/$defs/zone"},
+            "size_class": {"enum": ["xs", "s", "m", "l", "xl"]},
+            "lines_max": {"type": "integer", "minimum": 1, "maximum": 3},
+            "words_per_line": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 12}, "minItems": 2, "maxItems": 2},
+            "case": {"enum": ["upper", "sentence", "mixed"]},
+            "colour_class": {"enum": ["white", "yellow", "black", "other"]},
+            "stroke": {"enum": ["none", "thin", "thick"]},
+            "shadow": {"enum": ["none", "soft", "hard"]},
+            "highlight": {"enum": ["none", "word", "box"]},
+            "anim": {"enum": ["none", "pop", "typewriter", "other"]},
+            "frames": {"$ref": "#/$defs/frames"}
+          },
+          "if": {"properties": {"present": {"const": true}}},
+          "then": {"required": ["zone", "size_class", "lines_max", "words_per_line", "case", "colour_class", "stroke", "shadow", "highlight", "anim", "frames"]}
+        },
+        "font": {
+          "type": "object", "additionalProperties": false, "required": ["class", "weight", "italic"],
+          "description": "a look class, never a font name: there is no free-text field",
+          "properties": {
+            "class": {"enum": ["heavy-geometric-sans", "condensed-sans", "grotesk", "rounded-sans", "serif", "mono", "display-wide", "handwritten", "other"]},
+            "weight": {"enum": ["regular", "medium", "bold", "black"]},
+            "italic": {"type": "boolean"},
+            "frames": {"$ref": "#/$defs/frames"}
+          }
+        },
+        "hook": {
+          "type": "object", "additionalProperties": false, "required": ["title_present", "pattern"],
+          "properties": {
+            "title_present": {"type": "boolean"},
+            "zone": {"$ref": "#/$defs/zone"},
+            "title_case": {"enum": ["upper", "sentence", "mixed"]},
+            "size_class": {"enum": ["xs", "s", "m", "l", "xl"], "description": "hook title cap height class; hook-title.cap_px is derived from it"},
+            "pattern": {"enum": ["question", "claim", "number", "story", "none"]},
+            "frames": {"$ref": "#/$defs/frames"}
+          },
+          "if": {"properties": {"title_present": {"const": true}}},
+          "then": {"required": ["zone", "title_case", "size_class", "frames"]}
+        },
+        "graphics": {
+          "type": "object", "additionalProperties": false, "required": ["kinds", "per_minute_class"],
+          "properties": {
+            "kinds": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"enum": ["emoji", "sticker", "arrow", "card", "lower-third", "none"]}},
+            "per_minute_class": {"enum": ["none", "few", "many"]},
+            "zone": {"$ref": "#/$defs/zone"},
+            "frames": {"$ref": "#/$defs/frames"}
+          }
+        },
+        "pacing_feel": {"enum": ["calm", "steady", "fast", "frantic"]},
+        "broll_share": {"enum": ["none", "some", "half", "most"]},
+        "transitions": {"enum": ["hard", "some-soft", "many-effects"]},
+        "identity": {
+          "type": "object", "additionalProperties": false, "required": ["watermark_or_logo", "handle_on_screen", "series_lockup"],
+          "properties": {"watermark_or_logo": {"type": "boolean"}, "handle_on_screen": {"type": "boolean"}, "series_lockup": {"type": "boolean"}}
+        },
+        "text_seen": {"type": "array", "items": {"type": "string", "maxLength": 60}, "maxItems": 20}
+      }
+    },
+    "answer_past": {"$ref": "#/$defs/answer_body", "unevaluatedProperties": false},
+    "answer_inspo": {"$ref": "#/$defs/answer_body", "properties": {"text_seen": {"maxItems": 0}}, "unevaluatedProperties": false},
+    "learn_file": {
+      "description": "LEARN/<id>/learn.json: the validated answer (variant already checked by --record) + run facts",
+      "$ref": "#/$defs/answer_body",
+      "required": ["prompt", "model", "tokens", "elapsed_s"],
+      "properties": {
+        "prompt": {"const": "style-learn-v1"},
+        "model": {"type": "string", "minLength": 1},
+        "tokens": {"type": "integer", "minimum": 0},
+        "elapsed_s": {"type": "number", "minimum": 0}
+      },
+      "unevaluatedProperties": false
+    },
+
+    "synth_answer": {
+      "description": "style-synth-v1 output. No from, no patch, no path: code derives from from evidence ids and builds patch from the PATCHABLE table",
+      "type": "object", "additionalProperties": false, "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["key", "kind", "seen_n", "of_n", "confidence", "rule", "evidence", "fields"],
+            "properties": {
+              "key": {"type": "string", "pattern": "^[a-z][a-z-]*$", "description": "a PATCHABLE key or a NOTE_KEYS key (the PATCHABLE table)"},
+              "kind": {"enum": ["rule", "note"]},
+              "seen_n": {"type": "integer", "minimum": 1},
+              "of_n": {"type": "integer", "minimum": 1},
+              "confidence": {"$ref": "#/$defs/unit"},
+              "rule": {"type": "string", "minLength": 1, "maxLength": 200},
+              "evidence": {
+                "type": "array", "minItems": 1,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["id"],
+                  "properties": {"id": {"$ref": "#/$defs/source_id"}, "sheet": {"type": "integer", "minimum": 1}, "tile": {"type": "integer", "minimum": 1, "maximum": 9}},
+                  "dependentRequired": {"sheet": ["tile"], "tile": ["sheet"]}
+                }
+              },
+              "fields": {"type": "object", "description": "the part-A fields this item rests on: any subset of answer_body, each value checked against answer_body's own schema; code maps them through the PATCHABLE table", "propertyNames": {"enum": ["captions", "font", "hook", "graphics", "pacing_feel", "broll_share", "transitions", "identity", "text_seen"]}, "properties": {"captions": {"type": "object", "additionalProperties": false, "description": "any subset of answer_body.captions; each field is that field's own schema", "properties": {"present": {"$ref": "#/$defs/answer_body/properties/captions/properties/present"}, "zone": {"$ref": "#/$defs/answer_body/properties/captions/properties/zone"}, "size_class": {"$ref": "#/$defs/answer_body/properties/captions/properties/size_class"}, "lines_max": {"$ref": "#/$defs/answer_body/properties/captions/properties/lines_max"}, "words_per_line": {"$ref": "#/$defs/answer_body/properties/captions/properties/words_per_line"}, "case": {"$ref": "#/$defs/answer_body/properties/captions/properties/case"}, "colour_class": {"$ref": "#/$defs/answer_body/properties/captions/properties/colour_class"}, "stroke": {"$ref": "#/$defs/answer_body/properties/captions/properties/stroke"}, "shadow": {"$ref": "#/$defs/answer_body/properties/captions/properties/shadow"}, "highlight": {"$ref": "#/$defs/answer_body/properties/captions/properties/highlight"}, "anim": {"$ref": "#/$defs/answer_body/properties/captions/properties/anim"}, "frames": {"$ref": "#/$defs/answer_body/properties/captions/properties/frames"}}}, "font": {"type": "object", "additionalProperties": false, "description": "any subset of answer_body.font; each field is that field's own schema", "properties": {"class": {"$ref": "#/$defs/answer_body/properties/font/properties/class"}, "weight": {"$ref": "#/$defs/answer_body/properties/font/properties/weight"}, "italic": {"$ref": "#/$defs/answer_body/properties/font/properties/italic"}, "frames": {"$ref": "#/$defs/answer_body/properties/font/properties/frames"}}}, "hook": {"type": "object", "additionalProperties": false, "description": "any subset of answer_body.hook; each field is that field's own schema", "properties": {"title_present": {"$ref": "#/$defs/answer_body/properties/hook/properties/title_present"}, "zone": {"$ref": "#/$defs/answer_body/properties/hook/properties/zone"}, "title_case": {"$ref": "#/$defs/answer_body/properties/hook/properties/title_case"}, "size_class": {"$ref": "#/$defs/answer_body/properties/hook/properties/size_class"}, "pattern": {"$ref": "#/$defs/answer_body/properties/hook/properties/pattern"}, "frames": {"$ref": "#/$defs/answer_body/properties/hook/properties/frames"}}}, "graphics": {"type": "object", "additionalProperties": false, "description": "any subset of answer_body.graphics; each field is that field's own schema", "properties": {"kinds": {"$ref": "#/$defs/answer_body/properties/graphics/properties/kinds"}, "per_minute_class": {"$ref": "#/$defs/answer_body/properties/graphics/properties/per_minute_class"}, "zone": {"$ref": "#/$defs/answer_body/properties/graphics/properties/zone"}, "frames": {"$ref": "#/$defs/answer_body/properties/graphics/properties/frames"}}}, "pacing_feel": {"$ref": "#/$defs/answer_body/properties/pacing_feel"}, "broll_share": {"$ref": "#/$defs/answer_body/properties/broll_share"}, "transitions": {"$ref": "#/$defs/answer_body/properties/transitions"}, "identity": {"type": "object", "additionalProperties": false, "description": "any subset of answer_body.identity; each field is that field's own schema", "properties": {"watermark_or_logo": {"$ref": "#/$defs/answer_body/properties/identity/properties/watermark_or_logo"}, "handle_on_screen": {"$ref": "#/$defs/answer_body/properties/identity/properties/handle_on_screen"}, "series_lockup": {"$ref": "#/$defs/answer_body/properties/identity/properties/series_lockup"}}}, "text_seen": {"$ref": "#/$defs/answer_body/properties/text_seen"}}, "additionalProperties": false}
+            }
+          }
+        }
+      }
+    },
+
+    "learned": {
+      "description": "Part B: CONFIG/styles/<base>/learned.json, written by code from synth_answer + the PATCHABLE table",
+      "type": "object", "additionalProperties": false, "required": ["base", "made_at", "prompt", "sources", "rules", "notes"],
+      "properties": {
+        "base": {"enum": ["talking-head", "voiceover-short"]},
+        "made_at": {"type": "string", "format": "date-time"},
+        "prompt": {"const": "style-synth-v1"},
+        "partial": {"type": "boolean", "description": "true = written by the first --synth while sources are still pending"},
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "kind", "name"],
+            "properties": {"id": {"$ref": "#/$defs/source_id"}, "kind": {"enum": ["past", "inspo"]}, "name": {"type": "string", "maxLength": 80}}
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["key", "name", "from", "seen", "rule", "confidence", "frames", "patch", "grade"],
+            "properties": {
+              "key": {"type": "string", "pattern": "^[a-z][a-z-]*$", "description": "a PATCHABLE key; one rule per key per base"},
+              "name": {"type": "string", "minLength": 1, "maxLength": 60},
+              "from": {"enum": ["past", "inspo", "both"], "description": "derived by code from evidence id prefixes, never by the model"},
+              "seen": {"type": "string", "pattern": "^(Seen in [0-9]+ of [0-9]+|From 1 video)$"},
+              "rule": {"type": "string", "minLength": 1, "maxLength": 200},
+              "confidence": {"$ref": "#/$defs/unit"},
+              "frames": {
+                "type": "array", "maxItems": 3,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["src", "t", "file"],
+                  "properties": {
+                    "src": {"type": "string", "maxLength": 80},
+                    "t": {"type": "number", "minimum": 0},
+                    "file": {"type": "string", "pattern": "^[pi]-[0-9a-f]{8}/frames/[pi]-[0-9a-f]{8}-[0-9]+(\\.[0-9]+)?\\.jpg$", "description": "relative to LEARN; the id folder and the file prefix must match (code checks)"}
+                  }
+                }
+              },
+              "patch": {
+                "type": "object", "minProperties": 1,
+                "propertyNames": {"pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"},
+                "description": "dotted style.json path → value; each path must be listed under this key in the PATCHABLE table and fit its spec"
+              },
+              "grade": {"type": "boolean"}
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["key", "from", "text", "seen"],
+            "properties": {
+              "key": {"type": "string", "pattern": "^[a-z][a-z-]*$"},
+              "from": {"enum": ["past", "inspo", "both"]},
+              "text": {"type": "string", "minLength": 1, "maxLength": 200},
+              "seen": {"type": "string", "pattern": "^([0-9]+ of [0-9]+|From 1 video)$"}
+            }
+          }
+        }
+      }
+    },
+
+    "approved": {
+      "description": "CONFIG/styles/<base>/approved.json: per rule key, the rule hash approved and the user-layer value each patched path held before (null = absent; undo removes the key)",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z-]*$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["sha", "prev"],
+        "properties": {
+          "sha": {"type": "string", "pattern": "^[0-9a-f]{8,64}$"},
+          "prev": {"type": "object", "propertyNames": {"pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$"}}
+        }
+      }
+    },
+
+    "measure": {
+      "description": "LEARN/<id>/measure.json, code only; every number has its unit in the key",
+      "type": "object", "additionalProperties": false,
+      "required": ["duration_s", "sampled_s", "w", "h", "fps", "orientation", "color_transfer", "frames", "frame_budget", "cuts", "shot_s", "hook", "loudness", "speech_pct", "music_likely", "music_pct", "colour", "black_s", "silent_pct"],
+      "properties": {
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "sampled_s": {"type": "number", "minimum": 0, "description": "seconds of audio transcribed (whole file up to 10 min, else the windows)"},
+        "w": {"type": "integer", "minimum": 1},
+        "h": {"type": "integer", "minimum": 1},
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "orientation": {"enum": ["portrait", "landscape", "square"]},
+        "color_transfer": {"type": "string"},
+        "frames": {"type": "array", "items": {"type": "number", "minimum": 0}, "description": "sampled times, seconds, ascending (learn.plan_frames)"},
+        "frame_budget": {"type": "integer", "minimum": 0, "maximum": 200},
+        "audio_windows": {
+          "type": "array", "maxItems": 4,
+          "items": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+          "description": "[start_s, len_s] per vo-NN.mp3; absent or one window covering the whole file up to 10 min"
+        },
+        "cuts": {"type": "array", "items": {"type": "number", "minimum": 0}},
+        "shot_s": {
+          "type": "object", "additionalProperties": false, "required": ["avg", "median", "p90", "max", "n"],
+          "properties": {"avg": {"type": "number", "minimum": 0}, "median": {"type": "number", "minimum": 0}, "p90": {"type": "number", "minimum": 0}, "max": {"type": "number", "minimum": 0}, "n": {"type": "integer", "minimum": 1}}
+        },
+        "hook": {
+          "type": "object", "additionalProperties": false, "required": ["first_cut_s", "first_speech_s", "first_words"],
+          "properties": {
+            "first_cut_s": {"type": ["number", "null"], "minimum": 0},
+            "first_speech_s": {"type": ["number", "null"], "minimum": 0},
+            "first_words": {"type": "string", "maxLength": 120, "description": "≤12 words; stripped before any inspo source reaches the synth prompt"}
+          }
+        },
+        "loudness": {
+          "type": "object", "additionalProperties": false, "required": ["i_lufs", "lra", "tp"],
+          "properties": {"i_lufs": {"type": ["number", "null"]}, "lra": {"type": ["number", "null"]}, "tp": {"type": ["number", "null"]}}
+        },
+        "speech_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "music_likely": {"type": "boolean"},
+        "music_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "colour": {
+          "type": "object", "additionalProperties": false, "required": ["yavg", "satavg", "huemed"],
+          "properties": {"yavg": {"type": "number"}, "satavg": {"type": "number"}, "huemed": {"type": "number"}}
+        },
+        "black_s": {"type": "number", "minimum": 0},
+        "silent_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+
+    "board_item": {
+      "description": "KIT/kit.json past[] / inspo[] entry; id computed after upload.receive renamed the .part",
+      "type": "object", "required": ["id", "file", "added"],
+      "properties": {
+        "id": {"$ref": "#/$defs/source_id"},
+        "file": {"type": "string", "pattern": "^(past|inspo)/[^/]+$"},
+        "added": {"type": "string", "format": "date"},
+        "note": {"type": "string", "maxLength": 300}
+      }
+    }
+  }
+}

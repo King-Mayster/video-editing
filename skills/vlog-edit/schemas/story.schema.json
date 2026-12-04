@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vlog-edit/story.schema.json",
+  "title": "Story plan (LLM output of story-plan.v1 / story-revise.v1). Ids and word indices only, never timecodes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title_text",
+    "title_sub",
+    "establishing",
+    "sizzle",
+    "intro",
+    "events",
+    "reflection",
+    "music",
+    "notes"
+  ],
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "why"
+      ],
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "first word index to drop (inclusive)"
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "last word index to drop (inclusive)"
+        },
+        "why": {
+          "type": "string",
+          "description": "false start | repeat | filler | off-topic"
+        }
+      }
+    },
+    "take": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip",
+        "role",
+        "in_word",
+        "out_word",
+        "cut_spans",
+        "why"
+      ],
+      "properties": {
+        "clip": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "talk",
+            "hang"
+          ]
+        },
+        "in_word": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "first kept word index (inclusive)"
+        },
+        "out_word": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "last kept word index (inclusive)"
+        },
+        "cut_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "why": {
+          "type": "string"
+        },
+        "emotional_peak": {
+          "type": "boolean",
+          "description": "{{emotional_short}}: no tightening, no cutaways"
+        },
+        "ending_button": {
+          "type": "boolean",
+          "description": "the video's closing joke/button: its last sentence is never trimmed"
+        }
+      }
+    },
+    "pick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip",
+        "why"
+      ],
+      "properties": {
+        "clip": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
+    "sizzle_pick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip",
+        "why"
+      ],
+      "properties": {
+        "clip": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string",
+          "description": "what the shot visibly shows"
+        },
+        "stinger": {
+          "type": "boolean",
+          "description": "true = the moment is a spoken reaction stinger; its audio plays"
+        }
+      }
+    }
+  },
+  "properties": {
+    "title_text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "location title, e.g. {{place_example}}"
+    },
+    "title_sub": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "optional subtitle under the title, e.g. {{place_sub_example}}"
+    },
+    "establishing": {
+      "$ref": "#/$defs/pick"
+    },
+    "sizzle": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sizzle_pick"
+      },
+      "description": "cold-open order"
+    },
+    "intro": {
+      "$ref": "#/$defs/take"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "budget_s",
+          "takes",
+          "montage_pool"
+        ],
+        "properties": {
+          "group": {
+            "type": "string",
+            "description": "group id from groups.json"
+          },
+          "budget_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "runtime this event should get"
+          },
+          "takes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/take"
+            }
+          },
+          "montage_pool": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "clip ids, most wanted first"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the section label typed on the event's first shot (1-3 words, Title Case); null = no label. Labels >= 60 s apart."
+          }
+        }
+      }
+    },
+    "reflection": {
+      "$ref": "#/$defs/take"
+    },
+    "music": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "track",
+          "use",
+          "group",
+          "why"
+        ],
+        "properties": {
+          "track": {
+            "type": "string",
+            "description": "exact name from the music library list"
+          },
+          "use": {
+            "type": "string",
+            "enum": [
+              "sizzle",
+              "montage"
+            ]
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "group id for a montage track, null = any"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "appended by story-revise, one line per change"
+    },
+    "context_lines": {
+      "type": "array",
+      "description": "white one-line story glue typed at a word",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clip",
+          "word",
+          "text"
+        ],
+        "properties": {
+          "clip": {
+            "type": "string"
+          },
+          "word": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "description": "<= 10 words, sentence case"
+          }
+        }
+      }
+    },
+    "vo_script": {
+      "type": "string",
+      "description": "cold-open voiceover {{creator}} records {{himself}}, 20-40 s, built from {{his}} own lines"
+    },
+    "runtime_target_min": {
+      "type": "number",
+      "minimum": 0,
+      "description": "continuation only: the runtime the story chose"
+    },
+    "marker_ideas": {
+      "type": "array",
+      "description": "notes for {{creator}} placed as CapCut timeline markers (e.g. meme ideas), anchored at a word",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clip",
+          "word",
+          "text"
+        ],
+        "properties": {
+          "clip": {
+            "type": "string"
+          },
+          "word": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

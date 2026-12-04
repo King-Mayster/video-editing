@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Editing</title>
+<style>
+:root{--ink:#17171B;--muted:#5B5B66;--line:#E6E6EA;--soft:#F1F1F3;--accent:#C23B2E;--ok:#1E6B57;--warn:#8F440B}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Helvetica Neue",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid #EDEDF0;background:#FAFAFB;font-size:13px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600}
+.mark{width:18px;height:18px;border-radius:5px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+.links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.links a{color:var(--ink);font-weight:500;text-decoration:none}
+.links a:hover{text-decoration:underline}
+.links .off{color:#8A8A94}
+.safe{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.steps{border-bottom:1px solid #EDEDF0;background:#FAFAFB;overflow-x:auto}
+.steps ol{list-style:none;margin:0;padding:8px 20px;display:flex;gap:4px}
+.steps li{flex:none}
+.steps a,.steps span.step{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.steps a[aria-current]{background:#FFFFFF;color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.steps .n{font-variant-numeric:tabular-nums;font-weight:600}
+.steps .soon{font-size:11px;color:#8A8A94}
+.steps .st{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);color:#4A4A55}
+.steps .st[data-state=your_turn],.steps .st[data-state=waiting_ok]{background:#FBEBDB;color:var(--warn)}
+.steps .st[data-state=done]{background:#E3F1EC;color:var(--ok)}
+main{min-width:0}
+.wrap{max-width:1040px;padding:32px 28px 48px;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font:400 36px/1.1 ui-serif,"New York",Georgia,serif}
+.lede{margin:6px 0 0;font-size:16px;color:var(--muted);max-width:64ch}
+@media (max-width:720px){
+  .steps ol{padding:8px 16px}
+  .wrap{padding:24px 16px 40px}
+  h1{font-size:30px}
+}
+</style>
+<script type="module" src="/web/shell.js?t=__T__"></script>
+</head>
+<body>
+<header class="top">
+  <span class="brand"><span class="mark" aria-hidden="true"><svg width="8" height="8" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="#FFFFFF"/></svg></span>Video Editing</span>
+  <span class="links" id="links"></span>
+  <span class="safe"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6.5" width="8" height="6" rx="1.2"/><path d="M4.8 6.5V4.8a2.2 2.2 0 0 1 4.4 0v1.7"/></svg>Everything stays on your Mac.</span>
+</header>
+<nav class="steps" aria-label="Steps"><ol id="steps"></ol></nav>
+<main id="screen"></main>
+</body>
+</html>

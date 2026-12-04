@@ -1,0 +1,18 @@
+{
+ "prompt": "fixture:synthetic (shape of beat-plan.v2; '@word' / '@word#n' anchors resolved per beat against transcript/<vo>.json by make_fixture.py --resolve)",
+ "series": {"day": 1, "name": "TEST RUN"},
+ "beats": [
+  {"beat": 1, "vo": "vo-01", "shots": [
+   {"clip": "wide", "usable_idx": 0, "subject": "center"},
+   {"clip": "tall", "usable_idx": 0, "subject": "center", "noun_word_idx": "@city"}]},
+  {"beat": 2, "vo": "vo-02", "shots": [{"still_id": "hill", "subject": "center"}, {"clip": "tall", "usable_idx": 1, "subject": "left"}]},
+  {"beat": 3, "raw": {"clip": "wide", "usable_idx": 1, "subject": 0.3, "fit": 1.4}},
+  {"beat": 4, "vo": "vo-03", "shots": [
+   {"clip": "tall", "usable_idx": 1, "subject": "center"},
+   {"clip": "wide", "usable_idx": 0, "subject": "right", "noun_word_idx": "@market"},
+   {"clip": "wide", "usable_idx": 2, "subject": "left", "speed": 2}]}
+ ],
+ "sfx": [{"name": "whoosh", "anchor": {"beat": 1, "word_idx": "@hill"}}, {"name": "thud", "anchor": "cut", "beat": 4, "shot_idx": 1}],
+ "memes": [{"still_id": "hill", "anchor": {"beat": 4, "word_idx": "@breakfast"}, "placement": "cutaway"}],
+ "notes": ["synthetic fixture: 16:9 and 9:16 clips at 3 reframes, a fit raw beat, a still shot, a meme cutaway, 2 SFX (word + cut anchors), lockup on beat 2 + return on the last beat"]
+}

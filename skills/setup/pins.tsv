@@ -1,0 +1,22 @@
+# Video Editing pinned downloads. Tab-separated: id version url sha256 bytes kind(file|zip|tgz) dest (relative to the data dir).
+# Trust model: these hashes are trusted as of pin time (2026-10-19) and enforced after it: ve setup refuses any byte that
+# differs, so a later compromise of a source fails closed. The cross-checks at pin time are same-origin, not independent
+# (a source compromised before 2026-10-19 would have passed them): ffmpeg/ffprobe vs the .sha256 files on the same site
+# (and the S2 spike download); uv vs the .sha256 asset of the same GitHub release; model files vs the Hugging Face tree
+# API of the same repo at the pinned commit (LFS sha256 for model.bin, git blob sha1 for the rest); wav2vec2 and
+# punkt_tab vs an earlier download of the same URL; silero-vad (GitHub archive of tag v6.2.3, commit 5cd79456) has no
+# cross-check at all.
+# Speech model: large-v3-turbo (dropbox-dash, faster-whisper's own "turbo" alias), chosen over large-v3 by an A/B
+# (identical words and timings on the synthetic takes, half the download).
+# ffmpeg/ffprobe: GPLv3 builds by Martin Riedl, downloaded on the creator's Mac, never redistributed.
+ffmpeg	9.0.2	https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffmpeg.zip	c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba5150531b31b094492d924	28395699	zip	bin
+ffprobe	9.0.2	https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffprobe.zip	fcbe839537485eaee7a7a8bc5cbc0f90d53617e80943e8a5b2e31cb851197ea6	28317701	zip	bin
+uv	0.12.21	https://github.com/astral-sh/uv/releases/download/0.12.21/uv-aarch64-apple-darwin.tar.gz	b88bda573e566ef9bced66b155fe0408626fbbc053aee1c30ba686f0728c9447	17001427	tgz	bin
+punkt-tab	gh-pages	https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/tokenizers/punkt_tab.zip	e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106	4319076	zip	nltk/tokenizers
+silero-vad	v6.2.3	https://codeload.github.com/snakers4/silero-vad/tar.gz/5cd7945676eb32225748052e2e6a0580e4686a08	978357e9d1d651bb3c5f9447554c3f3784fa39d20e3b278ec32e40e4a9bd47cd	29325061	tgz	torch/hub/snakers4_silero-vad_master
+wav2vec2	fairseq_base_ls960	https://download.pytorch.org/torchaudio/models/wav2vec2_fairseq_base_ls960_asr_ls960.pth	488fd4f16de84438ffc945334278c1b9fb9b7159a806c1080b16111a958c945d	377664473	file	torch/hub/checkpoints/wav2vec2_fairseq_base_ls960_asr_ls960.pth
+whisper-config	0a363e9	https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/config.json	b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e	2263	file	models/faster-whisper-large-v3-turbo/config.json
+whisper-preprocessor	0a363e9	https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/preprocessor_config.json	7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711	340	file	models/faster-whisper-large-v3-turbo/preprocessor_config.json
+whisper-tokenizer	0a363e9	https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/tokenizer.json	297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd	2710337	file	models/faster-whisper-large-v3-turbo/tokenizer.json
+whisper-vocabulary	0a363e9	https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/vocabulary.json	c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1	1068114	file	models/faster-whisper-large-v3-turbo/vocabulary.json
+whisper-model	0a363e9	https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/model.bin	e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da	1617884929	file	models/faster-whisper-large-v3-turbo/model.bin

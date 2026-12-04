@@ -1,0 +1,8 @@
+{"items": [
+ {"key": "caption-position", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Captions sit in the middle of the frame.",
+  "evidence": [{"id": "p-0000000d", "sheet": 1, "tile": 3}], "fields": {"captions": {"zone": 5}}},
+ {"key": "caption-size", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "Captions are small.",
+  "evidence": [{"id": "p-0000000d", "sheet": 1, "tile": 3}], "fields": {"captions": {"size_class": "s"}}},
+ {"key": "pacing", "kind": "rule", "seen_n": 1, "of_n": 1, "confidence": 0.6, "rule": "One long shot.",
+  "evidence": [{"id": "p-0000000d"}], "fields": {"pacing_feel": "calm"}}
+]}
