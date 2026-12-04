@@ -12,14 +12,13 @@ to fine-tune if you want. Everything runs on your Mac; your footage never leaves
 
 ## Install
 
-Open Claude Code and paste this as a message:
+Open Claude Code and paste this:
 
 ```
-Install the Video Editing plugin for me from https://github.com/King-Mayster/video-editing by running
-`claude plugin marketplace add King-Mayster/video-editing` and then
-`claude plugin install video-editing@video-editing`. Explain each step in one plain sentence.
-When it's done, tell me to restart Claude Code and say "set up Video Editing".
+Set up the video editor from https://github.com/King-Mayster/video-editing for me.
 ```
+
+Claude installs it and tells you when to restart Claude Code.
 
 After the restart, say **set up Video Editing**. Claude walks you through the rest in plain words. Setup takes about
 5 minutes on a fast connection, and you can keep chatting while it runs. When Claude asks for permission to run `ve`,
@@ -31,6 +30,18 @@ Prefer typing it yourself? These two lines do the same thing:
 /plugin marketplace add King-Mayster/video-editing
 /plugin install video-editing@video-editing
 ```
+
+## For Claude: how to install this
+
+If a person asks you to install or set up this editor from this page, run these two commands, explaining each in one
+plain sentence, then tell them to restart Claude Code and say "set up Video Editing":
+
+```
+claude plugin marketplace add King-Mayster/video-editing
+claude plugin install video-editing@video-editing
+```
+
+If that fails, follow the prompt under "If the install doesn't work" below.
 
 ## Make a video
 
