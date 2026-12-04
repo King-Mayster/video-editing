@@ -50,7 +50,7 @@ def load_job(job, backend="claude_frames"):
     man = json.loads((job / "input/manifest.json").read_text())["clips"]
     clips = {c["clip"]: c for c in man}
     cont = continuation(job)
-    if cont and cont.get("start_capture"):  # continuing his edit: only footage from where his story is up to
+    if cont and cont.get("start_capture"):  # continuing the creator's edit: only footage from where the creator's story is up to
         clips = {k: c for k, c in clips.items() if ts(c["captured_at"]) >= ts(cont["start_capture"])}
     logs = {}
     for f in sorted((job / "log" / backend).glob("C*.json")):

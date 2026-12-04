@@ -2,10 +2,10 @@
 
   talk_checks.py <job-dir> <render.mp4>      # render made with --keep-parts (reads <job>/work/<name>.parts/)
 
-1 main track: gap-free, every segment role talk at scale 1.0, his audio at volume 1; no kept pause > max_pause_s.
+1 main track: gap-free, every segment role talk at scale 1.0, the creator's audio at volume 1; no kept pause > max_pause_s.
 2 captions: single-line card glyph centre at the style's text.caption.y (1491 px for -0.554) +/-4 px in the render's card layer.
 3 insert windows: each overlay starts lead_s before its word (+/-1 frame) unless snapped onto a jump cut / trimmed.
-4 his voice runs under every insert: render audio RMS over each overlay window > -35 dBFS.
+4 the creator's voice runs under every insert: render audio RMS over each overlay window > -35 dBFS.
 5 hook-title: visible on frame 0 (glyph diff <= 40), gone on its clear frame; clears at a cut.
 6 series-tag: starts within 1 frame of the sign-off's first word; the last frame shows the full tag and no cursor;
   a strip of the type-on frames is written next to the render (type-on.jpg) for eyes.
@@ -89,7 +89,7 @@ for x in caps:
     c = card(x, round(x["dur"] * 15))
     rows = np.where((c[..., 3] > 128).any(1))[0]
     cent.append(y0(x) + (rows[0] + rows[-1]) / 2)
-cy = (1 - style["text"]["caption"]["y"]) * H / 2  # style y (block centre, -1 bottom .. 1 top) -> px; 1491.8 for his measured -0.554
+cy = (1 - style["text"]["caption"]["y"]) * H / 2  # style y (block centre, -1 bottom .. 1 top) -> px; 1491.8 for the creator's measured -0.554
 check(f"2 single-line caption centre {cy:.0f} +/-4 px (style text.caption.y {style['text']['caption']['y']})", all(abs(v - cy) <= 4 for v in cent),
       f"{[round(v) for v in cent]}")
 
@@ -114,7 +114,7 @@ for o in over:
                         "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout
     a = np.frombuffer(b, np.float32)
     lv.append(round(20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9), 1))
-check("4 his voice under every insert (RMS > -35 dBFS)", all(v > -35 for v in lv), f"{lv} dBFS")
+check("4 the creator's voice under every insert (RMS > -35 dBFS)", all(v > -35 for v in lv), f"{lv} dBFS")
 
 hook = next(x for x in edl["text"] if x["kind"] == "hook-title")
 hc, hy = card(hook, 0), y0(hook)

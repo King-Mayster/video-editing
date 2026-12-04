@@ -7,7 +7,7 @@ Everything with a time is code. The take's WhisperX words (transcript/<take>.jso
 assemble_short.vo_words) are the index space. Kept words = all - kills; a new jump cut starts wherever a kill sits between two
 kept words or the pause between them exceeds pacing.max_pause_s; pacing.breath_s is kept each side (never into another word);
 an A-roll piece under min_shot_s is merged back into a contiguous neighbour. The talk track is main (role talk, volume 1,
-scale 1.0, no punch-in); every insert is a full-frame overlay at volume 0 so his voice keeps running underneath.
+scale 1.0, no punch-in); every insert is a full-frame overlay at volume 0 so the creator's voice keeps running underneath.
 Insert windows: lead_s before the word -> end of until_word, else end of the phrase clamped to inserts.run_s; edges within
 snap_s of a jump cut snap onto it; < join_gap_s of A-roll between two inserts joins them; snapped to 30 fps.
 Captions: one chunking pass (assemble_short.chunk) over the kept words after the hook clears, over everything incl. inserts.
@@ -53,8 +53,8 @@ LOCK = userenv.CONFIG / "assets.lock.json"  # ve calibrate / ve assets: this mac
 
 
 def sfx_file(job, name, exts):
-    """(path, EDL extras, lead_s) for an SFX name: the job's input/sfx, then this machine's assets.lock (a sound from his
-    CapCut library keeps its id + material fields, copied verbatim from his draft, so the draft references it by id), then
+    """(path, EDL extras, lead_s) for an SFX name: the job's input/sfx, then this machine's assets.lock (a sound from the creator's
+    CapCut library keeps its id + material fields, copied verbatim from the creator's draft, so the draft references it by id), then
     <config>/assets/sfx, then the repo's assets/sfx. lead_s = silence before the sound's onset in the file (CapCut's cached
     files are not trimmed: "Mouse click 1" starts 0.28 s in); the SFX is placed that much earlier so the onset lands on the
     style's offset in both deliverables. No lock file: the old lookup, lead 0, unchanged."""
@@ -213,7 +213,7 @@ def main():
                 continue
             flags.append(f"A-roll piece '{' '.join(ws[i]['w'] for i in r)}' under {P['min_shot_s']}s between kills; kept")
         k += 1
-    # sound: true: a footage insert's own audio plays for style inserts.sound_s right after until_word as a main-track raw piece (his voice stops there)
+    # sound: true: a footage insert's own audio plays for style inserts.sound_s right after until_word as a main-track raw piece (the creator's voice stops there)
     sounds = {}
     for n, x in enumerate(plan.get("inserts", [])):
         if "sound_s" in x:
@@ -254,7 +254,7 @@ def main():
             cur_f += sf
 
     if not segs[-1]["_run"]:
-        sys.exit(f"the video would end on {segs[-1]['id']}, an insert's sound piece; it must end on his own words "
+        sys.exit(f"the video would end on {segs[-1]['id']}, an insert's sound piece; it must end on their own words "
                  f"(move that insert's until_word earlier or drop its sound)")
 
     # ---- series tag: last spoken occurrence of the sign-off; tail held into the take's own silence
@@ -356,7 +356,7 @@ def main():
             flags.append(f"{p['id']} cut back to {o['id']}'s start (they overlapped)")
             p["_f1"] = o["_f0"]
         elif 0 < o["_f0"] - p["_f1"] < fr(I["join_gap_s"]) and "logo" not in (p["_kind"], o["_kind"]):
-            flags.append(f"{p['id']} held to {o['id']} ({(o['_f0'] - p['_f1']) / FPS:.2f}s of A-roll between would flash his face)")
+            flags.append(f"{p['id']} held to {o['id']} ({(o['_f0'] - p['_f1']) / FPS:.2f}s of A-roll between would flash the creator's face)")
             p["_f1"] = o["_f0"]
     keep = []
     for o in over:
@@ -410,7 +410,7 @@ def main():
     he = live(hook.get("end_word"), "hook end_word")
     if not hook.get("headline"):
         sys.exit("hook: headline missing")
-    full = [o for o in over if o["_kind"] != "logo"]  # logo stickers sit on his face: not cuts, not full-frame inserts
+    full = [o for o in over if o["_kind"] != "logo"]  # logo stickers sit on the creator's face: not cuts, not full-frame inserts
     early = [o["id"] for o in full if 0 < o["_f0"] < fr(tl[he][0])]
     if early:
         violations.append(f"insert(s) {early} start inside the hook sentence (the headline clears at the first cut)")
@@ -421,7 +421,7 @@ def main():
         if o["_kind"] == "logo" and o["_f0"] < clear_f:
             sys.exit(f"{o['_where']}: logo sticker starts at {o['_f0'] / FPS:.2f}s, inside the hook headline (clears at {clear_f / FPS:.2f}s)")
         if tag_f is not None and o["_f1"] > tag_f:
-            sys.exit(f"{o['_where']}: runs to {o['_f1'] / FPS:.2f}s, over the series tag (from {tag_f / FPS:.2f}s, the sign-off is on his face)")
+            sys.exit(f"{o['_where']}: runs to {o['_f1'] / FPS:.2f}s, over the series tag (from {tag_f / FPS:.2f}s, the sign-off is on the creator's face)")
     if not cands or abs(hook_gap) > 0.17:
         violations.append(f"hook: first cut {clear_f / FPS:.2f}s is {hook_gap:+.2f}s from the end of hook word {he} "
                           f"'{ws[he]['w']}' ({tl[he][1]:.2f}s); allowed +/-0.17 s — put an insert or a kill there")
@@ -494,7 +494,7 @@ def main():
         sfx.append({"id": f"sfx-{x['name']}-{n + 1}", "name": x["name"], "path": str(p), **lib, "t": fr(max(0.0, t - lead)) / FPS,
                     "gain_db": round(speech + R["level_vs_speech_db"].get(x["name"], -10) - lufs(p), 1)})
 
-    # event SFX (style audio.event_sfx, measured from his refs 2026-10-03): code places them from the overlays, never the plan
+    # event SFX (style audio.event_sfx, measured from the creator's refs 2026-10-03): code places them from the overlays, never the plan
     EV = A["event_sfx"]
 
     def ev(name, t, level, tag):

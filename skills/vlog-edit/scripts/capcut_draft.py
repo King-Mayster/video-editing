@@ -20,12 +20,12 @@ F6  Draft not listed (registry): root_meta_info.json is CapCut's index and we ne
     [M] CapCut must pick the folder up on launch; if it does not, stop and ask the creator.
 F7  Name collision: [G] refuse if the target folder exists; name must start with "AI – ".
 F33 Clip gain above CapCut's ceiling: CapCut's clip volume tops out at 10.0 linear (+20 dB); 259 of the creator's own
-    segments sit exactly at 10.0, none above. volume > 1 is written as he does it (segment volume = gain,
+    segments sit exactly at 10.0, none above. volume > 1 is written as they do it (segment volume = gain,
     last_nonzero_volume = gain). [G] clamp to 10.0 with a warning. [V] every talk segment's volume == EDL (clamped).
 F8c Font re-downloaded into a new hash folder (CapCut cache cleared, font re-picked): [G] the path falls
     back to effect/<resource_id>/*/<same file name>, newest first.
 F8b Per-job label font (style_overrides fonts.label.capcut, e.g. a heavy display face): same rules as F8 —
-    copied verbatim from his own draft, cache file must exist [G], checked per text kind [V].
+    copied verbatim from their own draft, cache file must exist [G], checked per text kind [V].
 F8  Font not resolvable (text falls back to the system font): CapCut is app-sandboxed and only
     renders a library font from its own cache; a repo TTF, a TTF copied into the draft folder and an
     uncached library id (Anton 6807743423336944142) all fell back in spikes 1-3. [G] the font reference
@@ -85,11 +85,11 @@ A2  Base content straddling `at` on other tracks: video/text [G] refuse; audio k
     overlaps the continuation; reported); adjust/effect/filter [G] end moved to the new timeline end.
 A3  Base or the creator's original modified: [G] output is always a NEW folder cloned from the base (fresh ids,
     clone_draft.clone_into); base tree + whole store hashed before/after. Output name != base name.
-A4  His part altered: [G] kept segments are copied unchanged, his materials untouched (materials of
+A4  The creator's part altered: [G] kept segments are copied unchanged, the creator's materials untouched (materials of
     dropped segments are left in place, unused). [V] --append: every kept segment and every material it
     references is byte-identical (canonical JSON) to the base; only straddling grade layers differ.
-A5  Media registration: [G] new files appended to his draft_materials type 0; his entries kept; a clip he
-    already registered (his raw selects) is linked to HIS entry, not registered twice. [V] linked.
+A5  Media registration: [G] new files appended to the creator's draft_materials type 0; the creator's entries kept; a clip they
+    already registered (the creator's raw selects) is linked to THEIR entry, not registered twice. [V] linked.
 A6  Schema markers: [G] the base's own (app-authored) markers kept; nothing re-seeded.
 F31 Type-on SFX running long past the reveal (a 3.4 s typing loop under a 0.5 s Typewriter): the EDL
     has no SFX length. [G] an SFX a text card lists that starts with the card (same frame) is trimmed
@@ -111,7 +111,7 @@ F39 HLG source on the timeline: [G] segment hdr_settings.mode 4 as CapCut writes
 F38 Photo material schema: [G] stills are `photo` materials copied from the video template with the fields the creator's
     an app-authored photo material carries (duration 10800 s, has_audio false) and registered as metetype photo.
     [V] photo materials exist on disk. [M] CapCut shows the still. Inset placement (segment rect) [G] refused (F15).
-F40 Seed's vocal separation copied onto our clips: the audio template came from a segment of his with Remove vocals on
+F40 Seed's vocal separation copied onto our clips: the audio template came from a segment of the creator's with Remove vocals on
     (choice 1, instruments_splitter); CapCut re-ran it on every clip of a VO-short test draft and played the VO with the voice removed.
     [G] every vocal_separations material is written neutral (choice 0, no production_path). [V] checked.
 F41 Draft quieter than the render (VO-led short): render lifts the mix to audio_target, a draft has no master stage
@@ -152,7 +152,7 @@ S6  Missing / 0-byte / iCloud-evicted source: F11 / F32 run on the ORIGINAL path
 S7  <drafts>/_media unwritable or a plain file: [G] refuse. A symlink (an e2e / identity temp store mirrors the real
     store entry by entry, so writing through it would land in the real store): [G] media NOT staged, warned, the draft
     keeps the original paths (the pre-staging behaviour) — such a store is never opened by CapCut.
-S8  Append mode: a clip the creator imported themselves already has a bookmark and A5 links our segment to HIS registration.
+S8  Append mode: a clip the creator imported themselves already has a bookmark and A5 links our segment to THEIR registration.
     [G] files already in the base draft's draft_materials are not staged.
 S9  --no-stage-media: the original paths, for spikes that test the bookmarks themselves.
 S10 Mapping recorded: snapshot "staging" {dir, map, cloned, copied, restaged, bytes_copied, skipped} and one stdout line.
@@ -218,7 +218,7 @@ TYPE_SFX = {"fixed_s": None, "tail_s": 0.2}
 MAX_CLIP_GAIN = 10.0
 LIB_PER_USE = {"id", "name", "path", "duration", "request_id", "local_material_id", "wave_points", "type"}  # set per use by the writer
 VOCAL_SEP_OFF = {"choice": 0, "enter_from": "", "final_algorithm": "", "production_path": "", "removed_sounds": [], "time_range": None}
-LOUDNESS_OFF = {"enable": False, "file_id": "", "loudness_param": None, "target_loudness": 0.0, "time_range": None}  # F40b: app default (2209 of 2214 in his drafts)
+LOUDNESS_OFF = {"enable": False, "file_id": "", "loudness_param": None, "target_loudness": 0.0, "time_range": None}  # F40b: app default (2209 of 2214 in the creator's drafts)
 DENOISE_OFF = {"is_denoise": False}  # F40b: keep the model fields, switch the effect off
 SEED_NEUTRAL = {"vocal_separations": VOCAL_SEP_OFF, "loudnesses": LOUDNESS_OFF, "realtime_denoises": DENOISE_OFF}
 MASTER = {}  # F41: master gain written into a VO-led short draft (dB), for the snapshot
@@ -345,7 +345,7 @@ def route_style(edl):
 
 
 def text_shadow(kind):
-    """CapCut text shadow. A short-form style text spec with shadow_alpha decides it (0 = none, his no-shadow look);
+    """CapCut text shadow. A short-form style text spec with shadow_alpha decides it (0 = none, the creator's no-shadow look);
     the values follow the creator's own soft-shadow drafts (measured: alpha 0.379, diffuse 0.0155, distance 5,
     smoothing = diffuse x 18). shadow_px 0 = no shadow, as the render draws it. Otherwise without shadow_alpha: the writer's
     long-standing default (alpha 0.9, diffuse 0.025)."""
@@ -1121,7 +1121,7 @@ def build_content(j, mats, tracks, edl, main, over, media, audio_dur, seed, ex, 
                 imported
                 if local_sfx(x)
                 else {"effect_id": x.get("capcut_resource_id") or "", "music_id": "", "category_name": "", "category_id": ""}
-                | {k: v for k, v in x.get("capcut_material", {}).items() if k not in LIB_PER_USE}  # his library sound, verbatim
+                | {k: v for k, v in x.get("capcut_material", {}).items() if k not in LIB_PER_USE}  # the creator's library sound, verbatim
             ),
             fades=(0.0, 0.1) if x["id"] in type_on or "dur" in x else None,
         )
@@ -1668,7 +1668,7 @@ def main():
             fam = want.split("-")[0].split("[")[0].lower()
             if fam and kind not in st["fonts"].get("capcut_kinds", {}) and not fb.lower().startswith(fam):
                 print(f"warn      text {kind}: the style wants {want} but this machine's layer has no fonts.capcut_kinds.{kind}; "
-                      f"the draft uses {fb} ({userenv.CLI} calibrate copies the block from a draft of his that uses the font)")
+                      f"the draft uses {fb} ({userenv.CLI} calibrate copies the block from a draft of the creator's that uses the font)")
     main_segs, over_segs = check_edl(edl)
     check_rotation(a.edl, main_segs + over_segs)
     media, warns = check_media(main_segs + over_segs)

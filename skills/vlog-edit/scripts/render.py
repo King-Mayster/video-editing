@@ -291,7 +291,7 @@ def source_colour(s, src, lut_dir):
     (iPhone smpte432 primaries, bt709 transfer, often smpte170m matrix + full range) -> colorspace primaries
     conversion, which the old chain skipped (dull, hue-shifted on two iPhone Display P3 SDR test clips, 2026-10-02). Returns (filters, family).
     family keys the per-camera colour match: gopro, iphone-hlg, iphone-sdr, kb, sony (cameras, by clip id), still, and
-    other = anything that is not one of his cameras (Giphy memes, renders): never corrected."""
+    other = anything that is not one of the creator's cameras (Giphy memes, renders): never corrected."""
     if s.get("still"):
         return [], "still"
     v = json.loads(sh(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",

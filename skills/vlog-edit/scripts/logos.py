@@ -4,7 +4,7 @@ a transparent PNG frozen into the job with provenance. Deterministic; the plan o
   logos.py <job-dir> [--inserts edit/inserts.json]
 
 Source: Wikimedia Commons (full-colour SVGs rendered server-side to PNG, no key; licence + trademark flags in its
-metadata). Evaluated 2026-10-02: Simple Icons is CC0 and offline but monochrome and has no CapCut (removed); his stickers are
+metadata). Evaluated 2026-10-02: Simple Icons is CC0 and offline but monochrome and has no CapCut (removed); the creator's stickers are
 full colour (LinkedIn app icon, Claude wordmark, Nocturne badge). Brandfetch / logo.dev need a key; favicons are <= 180 px.
 Per brand:
   1. search Commons files (namespace 6) for '<brand> logo' and '<brand> icon' (cached by query in ~/.cache/video-editor/logos/);

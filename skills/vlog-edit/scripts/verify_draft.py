@@ -151,13 +151,13 @@ def verify_append(j, I, app, at_us):
                     diff.append(f"{sg['id'][:8]}:material {mid[:8]}")
     kept = sum(1 for t in base["tracks"] for sg in t["segments"] if sg["target_timerange"]["start"] < at_us - FRAME_US / 2)
     check(
-        f"append: his part byte-identical to the base ({kept} kept segments + every material they reference)",
+        f"append: the creator's part byte-identical to the base ({kept} kept segments + every material they reference)",
         not diff and not missing,
         ", ".join((diff + missing)[:6]),
     )
     check("append: base draft folder unchanged by the write", app.get("base_tree_unchanged", False))
     if grade:
-        info("append", f"his grade layer extended to the new end: {', '.join(grade)}")
+        info("append", f"the creator's grade layer extended to the new end: {', '.join(grade)}")
 
 
 def verify_features(j, I, edl, vtracks, segs, texts, mine=lambda sg: True):

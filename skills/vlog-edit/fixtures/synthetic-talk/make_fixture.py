@@ -55,7 +55,7 @@ def wav(p, x):
 
 
 def sfx(d):
-    """Stand-in sounds with the measured shapes of style audio.event_sfx / sfx_typing / sfx_reactions (not his sounds)."""
+    """Stand-in sounds with the measured shapes of style audio.event_sfx / sfx_typing / sfx_reactions (not the creator's sounds)."""
     rng = np.random.default_rng(7)
     t = lambda s: np.arange(int(s * SR)) / SR
 

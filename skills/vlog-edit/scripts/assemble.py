@@ -228,7 +228,7 @@ class Asm:
     def __init__(self, job, style, clips, logs, words, groups, lib):
         self.job, self.st, self.clips, self.logs, self.words, self.groups, self.lib = job, style, clips, logs, words, groups, lib
         self.gof = {c: g["id"] for g in groups for c in g["clips"]}
-        self.cont = G.continuation(job)  # continuing the creator's own edit: his used source ranges are never reused
+        self.cont = G.continuation(job)  # continuing the creator's own edit: the creator's used source ranges are never reused
         self.gmap = {g["id"]: g for g in groups}
         gp = json.loads((job / "edit/groups.json").read_text()).get("params", {}) if (job / "edit/groups.json").exists() else {}
         self.local_offset_h = gp.get("local_offset_h", 0.0)
@@ -438,10 +438,10 @@ class Asm:
             s = max(prv_w, ws[run[0]]["start"] - PREROLL_S, 0.0)  # in-point never inside a word (WhisperX starts run late)
             e = min(ws[run[-1]]["end"] + TAIL_S, dur, max(nxt_w, ws[run[-1]]["end"]))  # tail never plays the next word
             tz = [r_ for c_, rs_ in ((self.cont or {}).get("teaser_ranges", {}) or {}).items() if c_ == tk["clip"] for r_ in rs_]
-            for a_, b_ in tz:  # a payoff take runs on to the end of the teaser range his cold open used (its beat)
+            for a_, b_ in tz:  # a payoff take runs on to the end of the teaser range the creator's cold open used (its beat)
                 if a_ <= ws[run[-1]]["end"] <= b_ + 0.05 and run is runs[-1]:
                     e = max(e, min(b_, nxt_w, dur))
-            for a_, b_ in used:  # never a frame of a range he already used
+            for a_, b_ in used:  # never a frame of a range they already used
                 if s < b_ and a_ < e:
                     if a_ > s:
                         e = min(e, a_)
@@ -799,7 +799,7 @@ class Asm:
         if repair and host and host in self.logs and self.is_broll(host):  # the scene's own clip, another clean window
             tiers = [[host]] + tiers
             recent.discard(host)
-        if repair and self.policy()["sources"] == "same_event_unseen":  # his style: the event's own, never-shown footage
+        if repair and self.policy()["sources"] == "same_event_unseen":  # the creator's style: the event's own, never-shown footage
             tiers = [[c for c in list(own_ev_pre) if c not in recent or c == host]]
             last_resort = False
         srcs = [c for c in dict.fromkeys(x for t in tiers for x in t) if (repair or c not in self.protected) and c not in self.excluded()
@@ -968,7 +968,7 @@ class Asm:
             self.notes.append(f"sizzle: dropped {worst['clip']} (lowest score) to bring cuts/min under the style max")
         main += sz
         sizzle_n = len(main)
-        # VO slot (the creator records it): starts at the title end; length from his own speaking rate in the intro take
+        # VO slot (the creator records it): starts at the title end; length from their own speaking rate in the intro take
         self.vo = None
         if story.get("vo_script") and story.get("intro"):
             it = story.get("intro")
@@ -1369,7 +1369,7 @@ class Asm:
                          "color": cl["colour"], "size": round(mid(cl["capcut_size"])),
                          "y": LABEL_Y_OVER_FACE if self.has_face(seg) else 0.0,
                          "anim_in": cl["anim_in"], "anim_out": cl["anim_out"], "sfx": []})
-        lf = st["fonts"].get("label")  # job label font (e.g. his 'Skyline Luge' Uninsta-Heavy) for the kinds it names
+        lf = st["fonts"].get("label")  # job label font (e.g. a custom Uninsta-Heavy display font) for the kinds it names
         for x in text:
             if lf and x["kind"] in lf.get("applies_to", []):
                 x["font"] = lf["capcut"]["title"]
@@ -1439,7 +1439,7 @@ class Asm:
                                                  "intensity": st["grade"]["lut_log"]["intensity"]} if slog else None),
                "audio_target": {"lufs": st["audio"]["target_lufs"], "lra_max": st["audio"]["max_lra_lu"],
                                 "tp": st["audio"]["true_peak_db"]}}
-        if self.cont:  # CapCut append mode: every time in this EDL is relative to `at` in his draft
+        if self.cont:  # CapCut append mode: every time in this EDL is relative to `at` in the creator's draft
             edl["append"] = dict(self.cont["append"])
         marks = []
         for mk in story.get("marker_ideas", []):  # editor-only notes for the creator, at the word they refer to
@@ -1506,7 +1506,7 @@ class Asm:
         return sum(y["end"] - y["start"] for y in main[a_:b_ + 1])
 
     def level_speech(self, main):
-        """His habit: hand clip gain on quiet talk (2-10x). Each talk segment is levelled to his measured speech level
+        """The creator's habit: hand clip gain on quiet talk (2-10x). Each talk segment is levelled to the creator's measured speech level
         (input/continuation.json speech_target_db), capped at CapCut's 10x; the pop guard nudges a hard in-point."""
         target = (self.cont or {}).get("speech_target_db")
         if target is None:
@@ -1577,7 +1577,7 @@ class Asm:
         cov = lambda: sum(r["t1"] - r["t0"] for r in regions) / runtime if runtime else 0
         lo, hi = am["coverage_share"]
         static_style = am.get("ducking", True) is False and am.get("bed_gain_db")
-        if static_style and cov() < lo:  # his style: beds carry whole sections; seed one per section, keep the longest
+        if static_style and cov() < lo:  # the creator's style: beds carry whole sections; seed one per section, keep the longest
             spans = {}
             for x in main:
                 if x["section"] in ("open", "sizzle", "intro"):
@@ -1608,7 +1608,7 @@ class Asm:
             for i, r in enumerate(regions):
                 nxt = next((s for s in main if s["t"] >= r["t1"] - 1e-6), None)
                 limit = regions[i + 1]["t0"] if i + 1 < len(regions) else runtime
-                if nxt and self.quiet(nxt, montage_led) and not static_style:  # fixed beds are his choice, not ducking
+                if nxt and self.quiet(nxt, montage_led) and not static_style:  # fixed beds are the creator's choice, not ducking
                     r["stop"] = True
                 if nxt and not r.get("stop") and nxt["t"] + nxt["end"] - nxt["start"] <= limit + 1e-6:
                     r["t1"] = nxt["t"] + nxt["end"] - nxt["start"]
@@ -1638,7 +1638,7 @@ class Asm:
             return (pick.get((r["use"], r["group"])) or pick.get(("montage", None)) or pick.get(("sizzle", None))
                     or next(iter(pick.values()), None))
         static = am.get("ducking", True) is False and am.get("bed_gain_db")
-        if static:  # his newest style: fixed bed level per section (no ducking); split each bed where its content changes
+        if static:  # the creator's newest style: fixed bed level per section (no ducking); split each bed where its content changes
             pieces = []
             for r in merged:
                 cur = None
@@ -1672,7 +1672,7 @@ class Asm:
                                    min(max(r.get("full_at", r["t0"]) - r["t0"], 0.0) or min(am["fade_in_s"][0], dur / 3), dur)),
                      "fade_out": r3(min(am["fade_out_s"][0], dur / 3))}
             margin = (self.cont or {}).get("bed_margin_db")
-            if static and tr and r["cls"] != "montage" and margin:  # his speech-to-bed margin, per word, not a flat level
+            if static and tr and r["cls"] != "montage" and margin:  # the creator's speech-to-bed margin, per word, not a flat level
                 src0 = pos.get(name, 0.0)
                 diffs = []
                 for x in main:
@@ -1698,12 +1698,12 @@ class Asm:
                         if lvl is not None and bl is not None:
                             diffs.append(lvl + 20 * math.log10(x["volume"]) - bl)  # margin at 0 dB bed gain
                 if len(diffs) >= 5:
-                    g_med = statistics.median(diffs) - margin["median"]  # his median margin
+                    g_med = statistics.median(diffs) - margin["median"]  # the creator's median margin
                     g_p10 = statistics.quantiles(diffs, n=10)[0] - am.get("margin_p10_floor_db", 6)  # and a p10 floor
                     entry["gain_db"] = round(min(g_med, g_p10), 1)
                     entry["margin"] = {"median": round(statistics.median(diffs) - entry["gain_db"], 1),
                                        "p10": round(statistics.quantiles(diffs, n=10)[0] - entry["gain_db"], 1), "words": len(diffs)}
-            if static:  # level steps inside one bed are hard (his beds change level by segment, not by fade)
+            if static:  # level steps inside one bed are hard (the creator's beds change level by segment, not by fade)
                 entry["fade_in"] = entry["fade_in"] if r.get("first") else 0.0
                 entry["fade_out"] = entry["fade_out"] if r.get("last") else 0.0
             if tr:  # CapCut will not loop audio: a bed longer than what is left of its track is split
@@ -1834,7 +1834,7 @@ def pacing(edl, meta, style, target_rng):
     per_min = lambda a, b, cs=None: sum(1 for c in (cuts if cs is None else cs) if a <= c < b) / ((b - a) / 60) if b > a else 0
     labels = [x for x in edl["text"] if x["kind"] == "section-label"]
     lab_t = [x["t"] for x in labels]
-    prev = [x["t"] for x in meta.get("labels_before", [])]  # a continuation: his last label counts for spacing
+    prev = [x["t"] for x in meta.get("labels_before", [])]  # a continuation: the creator's last label counts for spacing
     if prev:
         lab_t = [max(prev)] + lab_t
     lab_gap = statistics.mean(b - a for a, b in zip(lab_t, lab_t[1:])) / 60 if len(lab_t) > 1 else \
@@ -1850,7 +1850,7 @@ def pacing(edl, meta, style, target_rng):
                      "line": f"{'✓' if ok else '✗' if ok is False else '·'} {name}: {fmt.format(val)}"
                              + (f"  (target {lo}-{hi})" if lo is not None else "")})
     row("runtime_min", rt / 60, *target_rng)
-    opener = not edl.get("append")  # a continuation of his own edit has no cold open, title or intro
+    opener = not edl.get("append")  # a continuation of their own edit has no cold open, title or intro
     if opener:
         row("sizzle_s", sz_end - (main[0]["end"] - main[0]["start"] if main and main[0]["role"] == "establishing" else 0), *h["duration_s"])
         row("sizzle_cuts_per_min", per_min(0, sz_end), *P["sizzle_cuts_per_min"])
@@ -1896,7 +1896,7 @@ def pacing(edl, meta, style, target_rng):
     row("repair_cutaways_excluded_from_body_pacing", len(repairs), None, None, fmt="{}")
     row("luma_jumps_in_picture_led_or_protected_takes", len(meta.get("luma_exempt", [])), None, None, fmt="{}")
     row("labels_dropped_under_60s_apart", len(meta.get("labels_dropped", [])), 0, 0, fmt="{}")
-    since = (-max(prev)) if prev else 0.0  # continuation: seconds since his last label, before our t = 0
+    since = (-max(prev)) if prev else 0.0  # continuation: seconds since the creator's last label, before our t = 0
     span_min = (rt + since) / 60
     lo_n = math.floor(span_min / P["section_label_every_min"][1]) - (1 if prev else 0)
     row("section_labels", len(labels), max(0 if prev else 1, lo_n),
@@ -2024,7 +2024,7 @@ def main():
     day_of = {c: g["day"] for g in groups for c in g["clips"]}
     eligible = sum(1 for l in logs.values() if not G.flagged(l))
     sizzle_rng = (min(14, eligible), min(22, eligible)) if not cont else (0, 0)  # brief: 14-22 picks, one per clip
-    if cont:  # the whole video should run the style's range; his part already fills `at`
+    if cont:  # the whole video should run the style's range; the creator's part already fills `at`
         at_min = cont["append"]["at"] / 60
         whole = style["pacing"].get("continuation_total_min", [20, 28])
         target_rng = [round(max(1.0, whole[0] - at_min), 2), round(whole[1] - at_min, 2)]
@@ -2033,7 +2033,7 @@ def main():
     llm_schema = {k: v for k, v in story_schema.items() if k not in ("$schema", "$id", "title")}
     llm_schema = json.loads(json.dumps(llm_schema))
     llm_schema["required"] = llm_schema["required"] + ["context_lines", "vo_script"]
-    if cont:  # no cold open, title or intro in a continuation of his own edit
+    if cont:  # no cold open, title or intro in a continuation of their own edit
         llm_schema["required"] = ["events", "reflection", "music", "notes", "context_lines", "runtime_target_min"]
         for k in ("title_text", "title_sub", "establishing", "sizzle", "intro", "vo_script"):
             llm_schema["properties"].pop(k, None)
@@ -2106,7 +2106,7 @@ def main():
         pac["vo_slot"] = v["entry"]
         (ed / "vo_script.md").write_text(
             f"# Cold-open voiceover ({userenv.NAMES['creator']} records this)\n\nSlot: {v['t']:.1f}s to {v['t'] + v['dur']:.1f}s "
-            f"({v['dur']:.1f}s at his measured pace of {v['rate_wps']} words/s, {v['words']} words"
+            f"({v['dur']:.1f}s at the creator's measured pace of {v['rate_wps']} words/s, {v['words']} words"
             + (f"; trim about {v['trim_words']} words so it ends before the closing stinger" if v.get("trim_words") else "")
             + "). "
             f"Music ducks under it; the render leaves the bed in place until the VO file exists.\n\n"
