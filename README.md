@@ -27,7 +27,7 @@ pick "Yes, and don't ask again".
 Prefer typing it yourself? These two lines do the same thing:
 
 ```
-/plugin marketplace add King-Mayster/video-editing
+/plugin marketplace add https://github.com/King-Mayster/video-editing.git
 /plugin install video-editing@video-editing
 ```
 
@@ -37,7 +37,7 @@ If a person asks you to install or set up this editor from this page, run these 
 plain sentence, then tell them to restart Claude Code and say "set up Video Editing":
 
 ```
-claude plugin marketplace add King-Mayster/video-editing
+claude plugin marketplace add https://github.com/King-Mayster/video-editing.git
 claude plugin install video-editing@video-editing
 ```
 
