@@ -12,21 +12,25 @@ to fine-tune if you want. Everything runs on your Mac; your footage never leaves
 
 ## Install
 
-In Claude Code, type these two lines, one at a time:
+Open Claude Code and paste this as a message:
+
+```
+Install the Video Editing plugin for me from https://github.com/King-Mayster/video-editing by running
+`claude plugin marketplace add King-Mayster/video-editing` and then
+`claude plugin install video-editing@video-editing`. Explain each step in one plain sentence.
+When it's done, tell me to restart Claude Code and say "set up Video Editing".
+```
+
+After the restart, say **set up Video Editing**. Claude walks you through the rest in plain words. Setup takes about
+5 minutes on a fast connection, and you can keep chatting while it runs. When Claude asks for permission to run `ve`,
+pick "Yes, and don't ask again".
+
+Prefer typing it yourself? These two lines do the same thing:
 
 ```
 /plugin marketplace add King-Mayster/video-editing
 /plugin install video-editing@video-editing
 ```
-
-Then say:
-
-```
-set up Video Editing
-```
-
-Claude walks you through the rest in plain words. Setup takes about 5 minutes on a fast connection, and you can keep
-chatting while it runs. When Claude asks for permission to run `ve`, pick "Yes, and don't ask again".
 
 ## Make a video
 
@@ -65,10 +69,9 @@ don't show me code unless something fails.
    run `git clone https://github.com/King-Mayster/video-editing.git ~/video-editing`.
    If git is missing, macOS offers to install its developer tools: tell me to click Install, wait, then try again.
    If the folder already exists, update it with `git -C ~/video-editing pull` instead.
-3. Tell me to type these two lines myself (you can't type slash commands for me), one at a time:
-   /plugin marketplace add ~/video-editing
-   /plugin install video-editing@video-editing
-   Then tell me to restart Claude Code and say "set up Video Editing".
+3. Install it from that folder: run `claude plugin marketplace add ~/video-editing`, then
+   `claude plugin install video-editing@video-editing`. Then tell me to restart Claude Code and say
+   "set up Video Editing".
 4. If the plugin still won't install, use the editor straight from the folder instead: read
    ~/video-editing/skills/setup/SKILL.md and follow it exactly, running every `ve` command as
    `CLAUDE_PLUGIN_DATA=~/video-editing-data sh ~/video-editing/bin/ve <command>` (that folder is where its tools and
