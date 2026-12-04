@@ -45,6 +45,20 @@ Run every script below as `ve run <script> [args]`, for example `ve run transcri
 source checkout, where `ve` is not on PATH, use `.claude/skills/portal/scripts/ve run ...` (it uses the repo `.venv`).
 Never call `python3`, `./.venv/bin/python` or `scripts/<name>` directly.
 
+## Footage from Photos, and photos as clips
+
+Both write into the job's `input/raw/` folder (the portal's Raw footage pocket lands there too), then ingest reads it.
+
+- `ve run photos.sh albums` lists album names with item counts. `ve run photos.sh export "<album>" <job>/input/raw` or
+  `ve run photos.sh export-dates <YYYY-MM-DD> <YYYY-MM-DD> <job>/input/raw` copies the originals out of the Photos app
+  (it downloads iCloud originals itself, so a big album can take a while). It finds by album name and date range only,
+  never by what is in the picture. The first run makes the Mac ask "Terminal wants to control Photos": tell the creator
+  to click OK. If they said no, the script prints where to allow it (System Settings > Privacy & Security > Automation).
+  The destination must end in `input/raw`.
+- `ve run stills.py <job>/input/raw [--secs 3]` turns each photo (jpg, png, heic) into a silent 3-second
+  `<name>-photo.mp4` beside it, at the photo's own shape; the route's reframe fits it to the canvas. Run it before
+  `ve run ingest.py --src <job>/input/raw --job <job>`, which only reads video files.
+
 ## Run order
 
 | Unit | Step | Output |
