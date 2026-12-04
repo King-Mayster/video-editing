@@ -9,7 +9,6 @@ to fine-tune if you want. Everything runs on your Mac; your footage never leaves
 - A Mac with Apple Silicon (M1 or newer)
 - [Claude Code](https://claude.com/claude-code)
 - About 5 GB free space (the tools download once, about 2.4 GB)
-- Access to this repository on GitHub (it is private: accept the invite email first)
 
 ## Install
 
@@ -63,10 +62,8 @@ don't show me code unless something fails.
 
 1. Check I'm on a Mac with Apple Silicon (M1 or newer). If not, tell me this won't work and stop.
 2. Download the editor into a folder called "video-editing" in my home folder:
-   run `gh repo clone King-Mayster/video-editing ~/video-editing`.
-   If `gh` is missing, install it with Homebrew (`brew install gh`); if Homebrew is missing too, tell me and walk me
-   through installing it. If GitHub asks me to log in, run `gh auth login` and guide me through it in the browser.
-   If it says I don't have access, tell me to accept the GitHub invite email first.
+   run `git clone https://github.com/King-Mayster/video-editing.git ~/video-editing`.
+   If git is missing, macOS offers to install its developer tools: tell me to click Install, wait, then try again.
    If the folder already exists, update it with `git -C ~/video-editing pull` instead.
 3. Tell me to type these two lines myself (you can't type slash commands for me), one at a time:
    /plugin marketplace add ~/video-editing
